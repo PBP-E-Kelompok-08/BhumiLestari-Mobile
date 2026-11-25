@@ -5,6 +5,7 @@ import 'package:bhumilestari_mobile/menu.dart';
 import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
 import 'package:bhumilestari_mobile/navigation/feature_placeholder_page.dart';
 import 'package:bhumilestari_mobile/produk.dart';
+import 'package:bhumilestari_mobile/reviews/screens/store_reviews_page.dart';
 import 'package:bhumilestari_mobile/user/screens/login.dart';
 import 'package:bhumilestari_mobile/user/screens/register.dart';
 
@@ -12,6 +13,16 @@ abstract final class AppRouter {
   static final Map<String, WidgetBuilder> routes = {
     AppRouteNames.home: (_) => const OurHomePage(),
     AppRouteNames.products: (_) => const ProdukPage(),
+    AppRouteNames.storeReviews: (context) {
+      final arguments = ModalRoute.of(context)?.settings.arguments;
+      if (arguments is! StoreReviewsArguments || arguments.storeId <= 0) {
+        return const Scaffold(body: Center(child: Text('Toko belum dipilih.')));
+      }
+      return StoreReviewsPage(
+        storeId: arguments.storeId,
+        productId: arguments.productId,
+      );
+    },
     AppRouteNames.legacyProducts: (_) => const ProdukPage(),
     AppRouteNames.cart: (_) => const FeaturePlaceholderPage(
       title: 'Keranjang',

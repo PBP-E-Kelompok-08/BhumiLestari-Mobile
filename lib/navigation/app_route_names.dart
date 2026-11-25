@@ -9,6 +9,7 @@ abstract final class AppRouteNames {
   static const profile = '/profile';
   static const login = '/login';
   static const register = '/register';
+  static const storeReviews = '/reviews/store';
   static const productVerification = '/admin/products';
   static const reviewModeration = '/admin/reviews';
 }
