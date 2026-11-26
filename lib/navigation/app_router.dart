@@ -6,6 +6,8 @@ import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
 import 'package:bhumilestari_mobile/navigation/feature_placeholder_page.dart';
 import 'package:bhumilestari_mobile/produk.dart';
 import 'package:bhumilestari_mobile/reviews/screens/store_reviews_page.dart';
+import 'package:bhumilestari_mobile/reviews/screens/review_form_page.dart';
+import 'package:bhumilestari_mobile/reviews/screens/moderation_reports_page.dart';
 import 'package:bhumilestari_mobile/user/screens/login.dart';
 import 'package:bhumilestari_mobile/user/screens/register.dart';
 
@@ -13,6 +15,21 @@ abstract final class AppRouter {
   static final Map<String, WidgetBuilder> routes = {
     AppRouteNames.home: (_) => const OurHomePage(),
     AppRouteNames.products: (_) => const ProdukPage(),
+    AppRouteNames.writeReview: (context) {
+      final arguments = ModalRoute.of(context)?.settings.arguments;
+      if (arguments is! ReviewFormArguments ||
+          arguments.storeId <= 0 ||
+          arguments.productId.isEmpty) {
+        return const Scaffold(
+          body: Center(
+            child: Text(
+              'Pilih produk dari pesanan yang selesai terlebih dahulu.',
+            ),
+          ),
+        );
+      }
+      return ReviewFormPage(arguments: arguments);
+    },
     AppRouteNames.storeReviews: (context) {
       final arguments = ModalRoute.of(context)?.settings.arguments;
       if (arguments is! StoreReviewsArguments || arguments.storeId <= 0) {
@@ -52,10 +69,6 @@ abstract final class AppRouter {
       description: 'Antrean verifikasi produk untuk admin.',
       icon: Icons.verified_outlined,
     ),
-    AppRouteNames.reviewModeration: (_) => const FeaturePlaceholderPage(
-      title: 'Moderasi Ulasan',
-      description: 'Laporan ulasan untuk ditinjau oleh admin.',
-      icon: Icons.rate_review_outlined,
-    ),
+    AppRouteNames.reviewModeration: (_) => const ModerationReportsPage(),
   };
 }

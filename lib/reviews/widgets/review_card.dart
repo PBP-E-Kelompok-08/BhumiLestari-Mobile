@@ -9,9 +9,24 @@ abstract final class ReviewColors {
 }
 
 class ReviewCard extends StatelessWidget {
-  const ReviewCard({super.key, required this.review});
+  const ReviewCard({
+    super.key,
+    required this.review,
+    this.onEdit,
+    this.onDelete,
+    this.busy = false,
+    this.onReport,
+    this.onReply,
+    this.onDeleteReply,
+  });
 
   final StoreReview review;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
+  final bool busy;
+  final VoidCallback? onReport;
+  final VoidCallback? onReply;
+  final VoidCallback? onDeleteReply;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +57,40 @@ class ReviewCard extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
+                if ((review.canEdit && onEdit != null) ||
+                    (review.canDelete && onDelete != null) ||
+                    onReport != null)
+                  PopupMenuButton<String>(
+                    key: Key('review-actions-${review.id}'),
+                    tooltip: 'Kelola ulasan',
+                    enabled: !busy,
+                    onSelected: (action) {
+                      if (action == 'edit') {
+                        onEdit?.call();
+                      } else if (action == 'report') {
+                        onReport?.call();
+                      } else {
+                        onDelete?.call();
+                      }
+                    },
+                    itemBuilder: (_) => [
+                      if (review.canEdit && onEdit != null)
+                        const PopupMenuItem(
+                          value: 'edit',
+                          child: Text('Edit ulasan'),
+                        ),
+                      if (review.canDelete && onDelete != null)
+                        const PopupMenuItem(
+                          value: 'delete',
+                          child: Text('Hapus ulasan'),
+                        ),
+                      if (onReport != null)
+                        const PopupMenuItem(
+                          value: 'report',
+                          child: Text('Laporkan ulasan'),
+                        ),
+                    ],
+                  ),
               ],
             ),
             const SizedBox(height: 10),
@@ -114,7 +163,29 @@ class ReviewCard extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(review.reply!),
+              if (onReply != null || onDeleteReply != null)
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    if (onReply != null)
+                      TextButton(
+                        onPressed: busy ? null : onReply,
+                        child: const Text('Edit balasan'),
+                      ),
+                    if (onDeleteReply != null)
+                      TextButton(
+                        onPressed: busy ? null : onDeleteReply,
+                        child: const Text('Hapus balasan'),
+                      ),
+                  ],
+                ),
             ],
+            if (review.reply == null && onReply != null)
+              TextButton.icon(
+                onPressed: busy ? null : onReply,
+                icon: const Icon(Icons.reply_outlined),
+                label: const Text('Balas ulasan'),
+              ),
           ],
         ),
       ),

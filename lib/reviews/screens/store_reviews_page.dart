@@ -5,6 +5,8 @@ import 'package:bhumilestari_mobile/user/user_session.dart';
 import '../review.dart';
 import '../review_service.dart';
 import '../widgets/review_card.dart';
+import 'review_form_page.dart';
+import '../widgets/review_text_action_dialog.dart';
 
 class StoreReviewsArguments {
   const StoreReviewsArguments({required this.storeId, this.productId});
@@ -18,11 +20,19 @@ class StoreReviewsPage extends StatefulWidget {
     required this.storeId,
     this.productId,
     this.service,
+    this.onReviewChanged,
+    this.managedStoreId,
+    this.onPreviewRoleChanged,
+    this.onPreviewModeration,
   });
 
   final int storeId;
   final String? productId;
   final ReviewService? service;
+  final void Function(int id, StoreReview? review)? onReviewChanged;
+  final int? managedStoreId;
+  final ValueChanged<bool>? onPreviewRoleChanged;
+  final Future<Set<int>> Function(BuildContext)? onPreviewModeration;
 
   @override
   State<StoreReviewsPage> createState() => _StoreReviewsPageState();
@@ -36,11 +46,189 @@ class _StoreReviewsPageState extends State<StoreReviewsPage> {
   int _page = 1;
   int? _rating;
   String _order = 'terbaru';
+  bool _mutating = false;
+  int? _managedStoreId;
+  final _reported = <int>{};
+
+  Future<void> _resolveStoreOwner() async {
+    try {
+      final user = await UserSession.currentUser();
+      final profile = user?['seller_profile'];
+      if (!mounted) return;
+      if (user?['role'] == 'seller' && profile is Map) {
+        setState(() => _managedStoreId = (profile['id'] as num?)?.toInt());
+      }
+    } on Object {
+      /* Unknown identity exposes no seller actions. */
+    }
+  }
+
+  bool _canManage(StoreReview review) =>
+      _managedStoreId == widget.storeId && !review.hidden;
+
+  Future<void> _textAction(StoreReview review, {required bool report}) async {
+    if (_mutating || !_canManage(review)) return;
+    setState(() => _mutating = true);
+    StoreReview? updated;
+    final success = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => ReviewTextActionDialog(
+        title: report
+            ? 'Laporkan Ulasan'
+            : review.reply == null
+            ? 'Balas Ulasan'
+            : 'Edit Balasan',
+        label: report ? 'Alasan laporan' : 'Pesan balasan',
+        submitLabel: report ? 'Kirim Laporan' : 'Simpan Balasan',
+        minLength: report ? 5 : 1,
+        initialText: report ? '' : review.reply ?? '',
+        onSubmit: (text) async {
+          if (report) {
+            await _service.report(review.id, text);
+          } else {
+            updated = await _service.reply(
+              review.id,
+              text,
+              edit: review.reply != null,
+            );
+          }
+        },
+      ),
+    );
+    if (!mounted) return;
+    setState(() {
+      _mutating = false;
+      if (success == true && report) _reported.add(review.id);
+    });
+    if (success != true) return;
+    if (report) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Laporan terkirim untuk ditinjau admin.')),
+      );
+    } else {
+      widget.onReviewChanged?.call(review.id, updated);
+      await _load(page: _page);
+    }
+  }
+
+  Future<void> _deleteReply(StoreReview review) async {
+    if (_mutating || !_canManage(review)) return;
+    setState(() => _mutating = true);
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: ReviewColors.surface,
+        title: const Text('Hapus balasan?'),
+        content: const Text(
+          'Hanya balasan penjual yang dihapus. Ulasan pembeli tetap tersimpan.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    try {
+      if (confirm != true) return;
+      await _service.deleteReply(review.id);
+      if (!mounted) return;
+      await _load(page: _page);
+      for (final updated in _data?.reviews ?? <StoreReview>[]) {
+        if (updated.id == review.id) {
+          widget.onReviewChanged?.call(review.id, updated);
+        }
+      }
+    } on Object catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(apiErrorMessage(error))));
+      }
+    } finally {
+      if (mounted) setState(() => _mutating = false);
+    }
+  }
+
+  Future<void> _edit(StoreReview review) async {
+    if (_mutating || !review.canEdit) return;
+    setState(() => _mutating = true);
+    final updated = await Navigator.of(context).push<StoreReview>(
+      MaterialPageRoute(
+        builder: (_) => ReviewFormPage(
+          arguments: ReviewFormArguments(
+            storeId: widget.storeId,
+            productId: review.productId ?? '',
+            storeName: _data?.storeName ?? '',
+            productName: review.productName,
+          ),
+          initialReview: review,
+          service: _service,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    setState(() => _mutating = false);
+    if (updated == null) return;
+    widget.onReviewChanged?.call(review.id, updated);
+    await _load();
+  }
+
+  Future<void> _delete(StoreReview review) async {
+    if (_mutating || !review.canDelete) return;
+    setState(() => _mutating = true);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: ReviewColors.surface,
+        title: const Text('Hapus ulasan?'),
+        content: const Text(
+          'Ulasan beserta fotonya akan dihapus. Tindakan ini tidak dapat dibatalkan.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (confirmed != true) {
+      setState(() => _mutating = false);
+      return;
+    }
+    try {
+      await _service.delete(review.id);
+      if (!mounted) return;
+      widget.onReviewChanged?.call(review.id, null);
+      await _load();
+    } on Object catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(apiErrorMessage(error))));
+    } finally {
+      if (mounted) setState(() => _mutating = false);
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     _service = widget.service ?? ReviewService(UserSession.apiClient);
+    _managedStoreId = widget.managedStoreId;
+    widget.onPreviewRoleChanged?.call(false);
+    if (widget.service == null && _managedStoreId == null) _resolveStoreOwner();
     _load();
   }
 
@@ -83,6 +271,52 @@ class _StoreReviewsPageState extends State<StoreReviewsPage> {
         backgroundColor: ReviewColors.surface,
         foregroundColor: ReviewColors.green,
         title: Text(widget.productId == null ? 'Ulasan Toko' : 'Ulasan Produk'),
+        actions: [
+          if (widget.onPreviewModeration != null)
+            IconButton(
+              tooltip: 'Moderasi admin (pratinjau)',
+              icon: const Icon(Icons.admin_panel_settings_outlined),
+              onPressed: _mutating || _loading
+                  ? null
+                  : () async {
+                      setState(() => _mutating = true);
+                      try {
+                        final removed = await widget.onPreviewModeration!(
+                          context,
+                        );
+                        if (!mounted) return;
+                        for (final id in removed) {
+                          widget.onReviewChanged?.call(id, null);
+                        }
+                        await _load();
+                      } finally {
+                        if (mounted) setState(() => _mutating = false);
+                      }
+                    },
+            ),
+          if (widget.onPreviewRoleChanged != null)
+            PopupMenuButton<bool>(
+              tooltip: 'Ganti peran pratinjau',
+              enabled: !_mutating,
+              icon: Icon(
+                _managedStoreId == widget.storeId
+                    ? Icons.storefront_outlined
+                    : Icons.person_outline,
+              ),
+              onSelected: (seller) {
+                widget.onPreviewRoleChanged!(seller);
+                setState(() {
+                  _managedStoreId = seller ? widget.storeId : null;
+                  _reported.clear();
+                });
+                _load();
+              },
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: false, child: Text('Sebagai pembeli')),
+                PopupMenuItem(value: true, child: Text('Sebagai penjual')),
+              ],
+            ),
+        ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -226,9 +460,29 @@ class _StoreReviewsPageState extends State<StoreReviewsPage> {
                         textAlign: TextAlign.center,
                       ),
                     ),
-                  for (final review in data.reviews) ReviewCard(review: review),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  for (final review in data.reviews)
+                    ReviewCard(
+                      review: review,
+                      busy: _mutating,
+                      onEdit: () => _edit(review),
+                      onDelete: () => _delete(review),
+                      onReport:
+                          _canManage(review) && !_reported.contains(review.id)
+                          ? () => _textAction(review, report: true)
+                          : null,
+                      onReply:
+                          _canManage(review) &&
+                              (review.reply == null || review.replyEditable)
+                          ? () => _textAction(review, report: false)
+                          : null,
+                      onDeleteReply: _canManage(review) && review.reply != null
+                          ? () => _deleteReply(review)
+                          : null,
+                    ),
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
                     children: [
                       TextButton(
                         onPressed: _page > 1

@@ -68,7 +68,7 @@ melalui `flutter_secure_storage`.
 | `GET` | `/api/v1/reviews/saya/` | Authenticated | Daftar ulasan sendiri |
 | `PATCH/DELETE` | `/api/v1/reviews/<review_id>/` | Review owner | Mengubah atau menghapus ulasan |
 | `POST/PATCH/DELETE` | `/api/v1/reviews/<review_id>/balasan/` | Seller | Mengelola balasan seller |
-| `POST` | `/api/v1/reviews/<review_id>/laporan/` | Authenticated | Melaporkan ulasan |
+| `POST` | `/api/v1/reviews/<review_id>/laporan/` | Pemilik toko | Melaporkan ulasan pada toko sendiri |
 | `GET` | `/api/v1/reviews/laporan/` | Admin | Daftar laporan moderasi |
 | `PATCH` | `/api/v1/reviews/laporan/<report_id>/` | Admin | Memproses laporan moderasi |
 

@@ -11,6 +11,12 @@ class StoreReview {
     required this.photoCount,
     required this.photos,
     this.reply,
+    this.productId,
+    this.isMine = false,
+    this.canEdit = false,
+    this.canDelete = false,
+    this.replyCreatedAt,
+    this.hidden = false,
   });
 
   final int id;
@@ -24,6 +30,17 @@ class StoreReview {
   final int photoCount;
   final List<String> photos;
   final String? reply;
+  final String? productId;
+  final bool isMine;
+  final bool canEdit;
+  final bool canDelete;
+  final DateTime? replyCreatedAt;
+  final bool hidden;
+
+  bool get replyEditable =>
+      replyCreatedAt != null &&
+      DateTime.now().toUtc().difference(replyCreatedAt!.toUtc()) <
+          const Duration(days: 1);
 
   factory StoreReview.fromJson(Map<String, dynamic> json) {
     final product = json['produk'] as Map<String, dynamic>;
@@ -40,6 +57,12 @@ class StoreReview {
       photoCount: (json['jumlah_foto'] as num? ?? 0).toInt(),
       photos: List<String>.from(json['foto'] as List? ?? const []),
       reply: reply?['pesan'] as String?,
+      productId: product['id'] as String?,
+      isMine: json['milik_saya'] == true,
+      canEdit: json['bisa_diedit'] == true,
+      canDelete: json['bisa_dihapus'] == true,
+      hidden: json['disembunyikan'] == true,
+      replyCreatedAt: DateTime.tryParse(reply?['created_at'] as String? ?? ''),
     );
   }
 }

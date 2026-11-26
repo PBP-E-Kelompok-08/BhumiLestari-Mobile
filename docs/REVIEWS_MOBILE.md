@@ -1,4 +1,21 @@
-# Reviews mobile — tahap baca
+# Reviews mobile — fondasi sementara
+
+## Pratinjau Figma lokal
+
+`flutter run --no-pub -d web-server --web-port 8087 -t lib/main_reviews_preview.dart`
+
+Peluncur ini menampilkan komposisi contoh dari frame Figma `778:202`,
+dibatasi 412 × 915 logical pixels. Aset pembeli/produk dan angka contoh
+hanya untuk membandingkan desain, bukan data PWS. Widget produksi
+`ProductReviewSnippet` menerima data, avatar, dan callback dari pemanggil.
+Tombol **Lihat Ulasan Lain** membuka halaman daftar demo yang interaktif.
+Tombol **Tulis Ulasan** membuka form rating/komentar. Kiriman demo hanya
+ditambahkan ke memori pratinjau, lalu muncul pada cuplikan dan daftar.
+Aksi toko/chat/cart masih menampilkan keterangan pratinjau.
+
+Font dibundel lokal (Noto Sans Kannada UI, Prompt, Bakbak One) berikut
+lisensinya dalam `assets/fonts`. Gambar rating mengikuti aset pohon Figma.
+Golden test mencakup render mobile dan navigasi daftar ulasan.
 
 Halaman daftar terhubung ke `GET /api/v1/reviews/toko/<store_id>/`.
 Mendukung guest/token, filter rating, urutan, filter produk opsional,
@@ -30,8 +47,123 @@ dengan ikon pohon untuk rating. Ini layar daftar tambahan, bukan salinan
 seluruh detail produk di Figma. Foto pembeli tidak tersedia dalam kontrak
 API sehingga avatar menggunakan ikon generik.
 
-Tahap berikutnya: widget cuplikan pada detail produk, tambah/edit ulasan,
-upload foto, hapus/lapor, balasan seller, dan moderasi admin.
+## Form tulis ulasan
+
+Route `/reviews/write` menerima `ReviewFormArguments` (storeId, productId,
+storeName, productName). Kirim ID SellerProfile dan UUID produk dari pesanan
+selesai. Widget tidak menebak produk atau kelayakan pembeli.
+`ReviewService.create` mengirim POST JSON dengan token melalui client bersama.
+Server tetap memvalidasi role, pembelian selesai, dan duplikasi ulasan.
+Guest/permission error ditampilkan tanpa menghapus draft. Setelah sukses,
+route mengembalikan `StoreReview`; pemanggil harus memuat ulang daftar/summary.
+
+Form memakai gaya warna/font aplikasi, rating pohon 1–5, komentar opsional
+maksimal 1.000 karakter, indikator request, dan penguncian kirim ganda.
+Form ini pengembangan yang selaras desain, bukan layar form yang disediakan
+dalam frame Figma. Peluncur demo tidak mengirim ke PWS; label teknis demo
+tidak ditampilkan dalam form agar tampilan menyerupai aplikasi akhirnya.
+
+Tahap berikutnya: integrasi dengan detail Produk dan pesanan selesai, uji akun
+lintas peran di PWS, lalu penyelarasan desain akhir bersama pemilik modul terkait.
+
+## Laporan dan balasan seller
+
+Backend saat ini membatasi laporan dan balasan pada pemilik toko, bukan buyer
+atau seller toko lain. Flutter memakai `seller_profile.id` dari session Users
+untuk mencocokkan toko yang sedang dibuka. Jika identitas belum diketahui,
+aksi seller disembunyikan. `managedStoreId` dapat disuplai oleh pemanggil yang
+sudah memuat profil; backend tetap memvalidasi kepemilikan pada setiap request.
+
+Menu **Laporkan ulasan** menerima alasan 5–300 karakter. Sukses mengirim ke
+antrean moderasi, tidak menghapus/menyembunyikan ulasan secara langsung.
+Error duplikat, throttle, dan izin ditampilkan di dialog tanpa menghapus draft.
+
+**Balas ulasan** POST `{pesan}` (maks. 300 karakter) dan membaca respons review
+langsung, bukan envelope `{ulasan}`. Edit balasan memakai PATCH; opsi edit
+ditampilkan jika timestamp creation berumur kurang dari 1 hari. Server tetap
+menjadi penentu batas waktu. Hapus balasan memakai DELETE setelah konfirmasi;
+ulasan dan foto pembeli tetap ada. Draft dipertahankan saat request gagal.
+
+Demo: buka **Lihat Ulasan Lain**, pilih ikon akun di kanan atas, lalu
+**Sebagai penjual**. Coba laporan, tambah/edit/hapus balasan. **Sebagai pembeli**
+mengembalikan menu edit/hapus ulasan sendiri. Pergantian peran hanya tersedia
+di peluncur lokal dan memakai MockClient; tidak mengganti akun produksi.
+
+## Edit dan hapus ulasan
+
+Model membaca `milik_saya`, `bisa_diedit`, dan `bisa_dihapus` dari DRF;
+flag yang tidak tersedia dianggap false. Menu pada kartu hanya menampilkan
+aksi yang diizinkan server. Admin/staff dapat menghapus jika flag server
+mengizinkannya. Backend tetap memvalidasi ownership dan batas edit 7 hari.
+
+Edit memakai `ReviewFormPage(initialReview: review)` dengan rating/komentar
+awal, lalu PATCH `/api/v1/reviews/<id>/`. Foto tidak diubah oleh form edit.
+Error server mempertahankan draft. Hapus membutuhkan konfirmasi sebelum
+DELETE; cancel tidak mengirim request, dan error tidak menghapus kartu.
+Setelah berhasil, daftar dan ringkasan dimuat ulang pada halaman pertama
+dengan filter sebelumnya. Callback `onReviewChanged` memberi tahu pemanggil
+agar cuplikan produk juga dapat diperbarui.
+
+Dalam demo, buat ulasan dahulu, buka **Lihat Ulasan Lain**, lalu menu tiga titik
+pada ulasanmu. Ulasan contoh milik orang lain tidak memiliki menu pengelolaan.
+Edit/hapus demo hanya mengubah data dalam memori pratinjau.
+
+## Foto ulasan
+
+Form memakai `file_selector` untuk memilih JPG/PNG/WEBP dari perangkat.
+Maksimal 3 foto, 2 MiB per foto, mengikuti Django. MIME dibaca dari header
+file dan gambar harus bisa didekode. Cancel atau batch yang tidak valid tidak
+menghapus pilihan lama. Foto dapat dihapus sebelum kirim; pemilihan/penghapusan
+dikunci selama submit. Tidak ada perubahan foto pada operasi edit di tahap ini.
+
+Tanpa foto, create tetap memakai JSON. Dengan foto, `ApiClient.postMultipart`
+mengirim `produk_id`, `rating`, `komentar`, serta field `foto` berulang dengan
+filename dan MIME. Boundary dikelola http, token DRF tetap disertakan, dan
+timeout berlaku sampai body respons selesai dibaca. Backend tetap memvalidasi
+ulang integritas file, jumlah/ukuran, dan kelayakan pembeli.
+
+Demo memproses multipart melalui MockClient dan menyimpan foto sebagai data URI
+dalam memori, tanpa mengunggahnya ke PWS. Data hilang saat pratinjau direstart.
+Setelah perubahan dependency/plugin, hentikan Flutter lalu jalankan ulang
+`flutter run --no-pub -d web-server --web-port 8087 -t lib/main_reviews_preview.dart`.
 
 Validasi: `flutter analyze --no-pub` dan
-`flutter test --no-pub test/reviews/reviews_test.dart`.
+`flutter test --no-pub test/reviews/`.
+
+## Moderasi admin
+
+Route `AppRouteNames.reviewModeration` membuka antrean laporan menggunakan
+client/token session bersama. Backend membatasi akses dengan `IsAdminUser`;
+guest/non-admin menerima pesan akses, tanpa menampilkan tindakan moderasi.
+Tidak ada pergantian peran lokal pada route produksi.
+
+`ModerationService.list` memakai `GET /api/v1/reviews/laporan/` dengan filter
+`status=menunggu|diterima|ditolak|semua` serta pagination. Detail laporan,
+pelapor, alasan, toko, dan ulasan tersedia di kartu yang dapat dibuka;
+tidak memanggil GET detail karena endpoint tersebut hanya menerima PATCH.
+
+Tindakan untuk laporan berstatus menunggu selalu memerlukan konfirmasi:
+
+| Tindakan | PATCH `{aksi}` | Dampak |
+| --- | --- | --- |
+| Terima & sembunyikan | `terima` | Ulasan disembunyikan dari publik; laporan menjadi diterima. |
+| Tolak laporan | `tolak` | Ulasan tetap tampil; laporan menjadi ditolak. |
+| Hapus ulasan | `hapus` | Ulasan beserta foto, balasan, dan semua laporan terkait dihapus permanen; respons 204. |
+
+Request dikunci selama proses, antrean dimuat ulang setelah sukses, dan laporan
+yang sudah diproses hanya dapat dibaca. Respons 404/409 memuat ulang antrean
+untuk menangani laporan yang lebih dulu diproses admin lain. Error lain dapat
+dicoba ulang tanpa berpura-pura mengubah status lokal.
+
+Pratinjau: buka **Lihat Ulasan Lain** → ikon akun → **Sebagai penjual**, lalu
+laporkan salah satu ulasan. Buka ikon perisai **Moderasi admin (pratinjau)**,
+buka kartu laporan dan pilih tindakan. Kembali ke daftar untuk melihat dampaknya.
+Filter **Semua** memperlihatkan laporan diterima/ditolak; penghapusan permanen
+juga menghapus laporannya. Data serta pergantian peran ini hanya di memori
+peluncur lokal, tanpa request ke PWS. Cuplikan ulasan baru ikut dibersihkan
+jika ulasan tersebut disembunyikan/dihapus melalui alur demo.
+
+Pengujian mencakup token/kontrak request, izin, filter/pagination, konfirmasi,
+penguncian kirim ganda, konflik laporan, dan ketiga alur penjual → admin → publik
+di MockClient. Validasi dengan akun nyata di PWS dan integrasi modul lain tetap
+perlu dilakukan sebelum menyatakan fitur siap untuk penggunaan akhir.
