@@ -73,7 +73,7 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 | Read (ulasan sendiri) | - | `GET /api/v1/reviews/saya/` | - | - |
 | Update | - | `PATCH /api/v1/reviews/<review_id>/` | `PATCH /api/v1/reviews/<review_id>/balasan/` | `PATCH /api/v1/reviews/laporan/<report_id>/` |
 | Delete | - | `DELETE /api/v1/reviews/<review_id>/` | `DELETE /api/v1/reviews/<review_id>/balasan/` | - |
-| Report | - | `POST /api/v1/reviews/<review_id>/laporan/` | `POST /api/v1/reviews/<review_id>/laporan/` | `GET /api/v1/reviews/laporan/` |
+| Report | - | - | `POST /api/v1/reviews/<review_id>/laporan/` (pemilik toko) | `GET /api/v1/reviews/laporan/` |
 
 ### Endpoint DRF Modul Keranjang & Checkout - Athifah Mufidah
 | Operasi | Guest | Buyer | Seller | Admin |
