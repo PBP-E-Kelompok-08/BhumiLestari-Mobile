@@ -3,6 +3,9 @@
 Workflow `.github/workflows/main.yaml` berjalan pada push ke `main` atau
 `feature/reviews-mobile`, pull request ke `main`, dan pemicu manual.
 Job quality menjalankan analyzer dan semua tes; job APK berjalan setelah lolos.
+Job quality memakai Windows karena golden images dibuat pada Windows;
+job build APK tetap memakai Ubuntu. Ini menjaga pemeriksaan gambar tetap ketat
+tanpa mengganti baseline atau melonggarkan toleransi pixel.
 Flutter dipatok ke 3.47.9 sesuai SDK lokal dan Java ke 17.
 Tidak ada langkah build_runner karena proyek ini belum menggunakannya.
 
@@ -33,5 +36,7 @@ signingConfig di Gradle. Jangan menyimpan keystore/password dalam Git.
 
 Pemeriksaan lokal tidak membuktikan workflow GitHub berhasil. Keberhasilan APK
 ditentukan dari job Build Android APK yang hijau dan pengujian APK pada perangkat.
-Golden tests dijalankan bersama tes lain; bila berbeda antara Windows dan Linux,
-periksa perbedaan gambar sebelum mengganti baseline.
+Golden tests dijalankan bersama tes lain pada Windows. Jika tes visual gagal,
+gambar pembanding diunggah sebagai artifact `golden-failures-<run_number>`
+selama 7 hari. Periksa gambar tersebut sebelum mengganti baseline. Hasil lokal
+yang lolos masih perlu dikonfirmasi pada runner GitHub Windows.
