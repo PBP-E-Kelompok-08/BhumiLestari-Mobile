@@ -1,0 +1,204 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import 'package:bhumilestari_mobile/config/api_config.dart';
+import 'package:bhumilestari_mobile/model/produk.dart';
+
+const _darkGreen = Color(0xFF4A6B5D);
+const _lightGreen = Color(0xFFA9C27A);
+const _red = Color(0xFFCF5B4F);
+const _orange = Color(0xFFC98A3B);
+
+class ProdukCard extends StatelessWidget {
+  const ProdukCard({
+    super.key,
+    required this.produk,
+    required this.role,
+    required this.onDelete,
+  });
+
+  final Produk produk;
+  final String role;
+  final VoidCallback onDelete;
+
+  String getImageUrl() {
+    if (produk.imageUrl.startsWith('/')) {
+      return Uri.parse(ApiConfig.baseUrl).origin + produk.imageUrl;
+    }
+    return produk.imageUrl;
+  }
+
+  void showMessage(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Widget buildDiscount() {
+    if (produk.discount <= 0) {
+      return const SizedBox();
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: _orange,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        'Diskon: ${produk.discount.toInt()}%',
+        style: GoogleFonts.changa(color: Colors.white, fontSize: 11),
+      ),
+    );
+  }
+
+  Widget buildStatus() {
+    var statusText = '';
+    var statusColor = Colors.grey;
+    if (produk.status == 'verified' || produk.status == 'approved') {
+      statusText = 'Terverifikasi';
+      statusColor = Colors.green;
+    } else if (produk.status == 'pending') {
+      statusText = 'Menunggu Verifikasi';
+      statusColor = Colors.orange;
+    } else if (produk.status == 'rejected') {
+      statusText = 'Ditolak';
+      statusColor = Colors.red;
+    } else if (produk.status == 'expired') {
+      statusText = 'Kedaluwarsa';
+    }
+
+    if ((role != 'seller' && role != 'admin') || statusText == '') {
+      return const SizedBox();
+    }
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: statusColor.shade100,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        statusText,
+        style: GoogleFonts.changa(
+          color: statusColor.shade800,
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  Widget buildButton(String label, Color color, VoidCallback onPressed) {
+    return Expanded(
+      child: ElevatedButton(
+        onPressed: onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: color,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+        ),
+        child: Text(label, style: GoogleFonts.changa(fontSize: 12)),
+      ),
+    );
+  }
+
+  Widget buildButtons(BuildContext context) {
+    final reviewButton = buildButton('Lihat Ulasan', _darkGreen, () {
+      showMessage(context, 'Belum tersedia');
+    });
+
+    if (role == 'seller') {
+      return Row(
+        children: [
+          reviewButton,
+          const SizedBox(width: 8),
+          buildButton('Edit Produk', _lightGreen, () {
+            showMessage(context, 'Belum tersedia');
+          }),
+          const SizedBox(width: 8),
+          buildButton('Hapus Produk', _red, onDelete),
+        ],
+      );
+    }
+
+    if (role == 'admin') {
+      return Row(
+        children: [
+          reviewButton,
+          const SizedBox(width: 8),
+          buildButton('Hapus Produk', _red, onDelete),
+        ],
+      );
+    }
+
+    return Row(
+      children: [
+        reviewButton,
+        const SizedBox(width: 8),
+        buildButton('+ Tambah ke Keranjang', _lightGreen, () {
+          if (role == 'guest') {
+            showMessage(context, 'Silakan login dulu');
+          } else {
+            showMessage(context, 'Masuk keranjang');
+          }
+        }),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    var reviewText = 'Belum ada ulasan';
+    if (produk.reviewCount > 0) {
+      reviewText = '★ ${produk.rating} · ${produk.reviewCount} ulasan';
+    }
+
+    return Card(
+      color: Colors.white,
+      elevation: 0,
+      shape: const RoundedRectangleBorder(),
+      margin: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Image.network(
+                getImageUrl(),
+                height: 140,
+                errorBuilder: (context, error, stackTrace) {
+                  return const Icon(Icons.image, size: 80);
+                },
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              produk.name,
+              style: GoogleFonts.changa(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Text(
+                  'Rp. ${produk.finalPrice.toInt()}',
+                  style: GoogleFonts.changa(),
+                ),
+                const SizedBox(width: 8),
+                buildDiscount(),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              reviewText,
+              style: GoogleFonts.changa(fontSize: 12, color: Colors.black45),
+            ),
+            buildStatus(),
+            const SizedBox(height: 10),
+            buildButtons(context),
+          ],
+        ),
+      ),
+    );
+  }
+}
