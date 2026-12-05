@@ -37,7 +37,9 @@ Map<String, dynamic> review({String comment = 'Nyaman dipakai setiap hari.'}) =>
       'pembeli': 'a****l',
       'rating': 4,
       'komentar': comment,
-      'created_at': '2026-11-25T10:00:00Z',
+      // Keep the displayed wall-clock time fixed across developer/CI zones,
+      // while still exercising the API's UTC timestamp format and toLocal().
+      'created_at': DateTime(2026, 11, 25, 17).toUtc().toIso8601String(),
       'produk': {'id': product.id, 'nama': product.name},
     };
 Map<String, dynamic> page({bool empty = false}) => {
@@ -125,6 +127,7 @@ void main() {
       expect(find.text('1 ulasan untuk produk ini'), findsOneWidget);
       expect(find.text('Grace Carey'), findsNothing);
       expect(find.text('Tote Bag Plain Series'), findsNothing);
+      expect(find.text('25 November 2026 17.00'), findsOneWidget);
       await tester.runAsync(() async {
         for (final image in ['review_tree.png', 'review_tree_empty.png']) {
           await precacheImage(
