@@ -4,7 +4,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:bhumilestari_mobile/config/api_config.dart';
 import 'package:bhumilestari_mobile/produk/model/produk.dart';
 import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
-import 'package:bhumilestari_mobile/reviews/screens/store_reviews_page.dart';
 
 String formatRupiah(num angka) {
   final teks = angka.toInt().toString();
@@ -47,10 +46,8 @@ class ProdukCard extends StatelessWidget {
       );
       return;
     }
-    await Navigator.of(context).pushNamed(
-      AppRouteNames.storeReviews,
-      arguments: StoreReviewsArguments(storeId: storeId, productId: productId),
-    );
+    await Navigator.of(context)
+        .pushNamed(AppRouteNames.productReviews, arguments: produk);
     if (context.mounted) await onReviewsClosed?.call();
   }
 

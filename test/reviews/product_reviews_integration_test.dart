@@ -9,7 +9,7 @@ import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
 import 'package:bhumilestari_mobile/produk/model/produk.dart';
 import 'package:bhumilestari_mobile/produk/widgets/produk_card.dart';
 import 'package:bhumilestari_mobile/reviews/review_service.dart';
-import 'package:bhumilestari_mobile/reviews/screens/store_reviews_page.dart';
+import 'package:bhumilestari_mobile/reviews/screens/product_reviews_page.dart';
 import 'package:bhumilestari_mobile/services/api_client.dart';
 import 'package:bhumilestari_mobile/services/auth_token_store.dart';
 
@@ -49,7 +49,7 @@ void main() {
       (tester) async {
         mobileSize(tester);
         Uri? requested;
-        StoreReviewsArguments? arguments;
+        Produk? arguments;
         var refreshed = 0;
         final client = ApiClient(
           tokenStore: _GuestTokens(),
@@ -85,13 +85,12 @@ void main() {
               ),
             ),
             onGenerateRoute: (settings) {
-              expect(settings.name, AppRouteNames.storeReviews);
-              arguments = settings.arguments! as StoreReviewsArguments;
+              expect(settings.name, AppRouteNames.productReviews);
+              arguments = settings.arguments! as Produk;
               return MaterialPageRoute<void>(
                 settings: settings,
-                builder: (_) => StoreReviewsPage(
-                  storeId: arguments!.storeId,
-                  productId: arguments!.productId,
+                builder: (_) => ProductReviewsPage(
+                  product: arguments!,
                   service: ReviewService(client),
                 ),
               );
@@ -101,8 +100,8 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Lihat Ulasan'));
         await tester.pumpAndSettle();
-        expect(arguments!.storeId, 42);
-        expect(arguments!.productId, productId);
+        expect(arguments!.seller!.id, 42);
+        expect(arguments!.id, productId);
         expect(requested!.path, '/api/v1/reviews/toko/42/');
         expect(requested!.queryParameters['produk'], productId);
         expect(find.text('Ulasan Produk'), findsOneWidget);

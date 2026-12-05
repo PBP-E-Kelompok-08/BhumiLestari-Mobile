@@ -37,14 +37,28 @@ Navigator.pushNamed(
 Import `navigation/app_route_names.dart` dan
 `reviews/screens/store_reviews_page.dart` melalui package aplikasi.
 Route `/reviews/store` memerlukan argumen; tidak ada toko contoh bawaan.
-Tombol **Lihat Ulasan** pada `ProdukCard` sekarang membuka route tersebut
+Tombol **Lihat Ulasan** pada `ProdukCard` sekarang membuka `/reviews/product`
+(`AppRouteNames.productReviews`) dengan objek `Produk` dari API. Halaman ini
+memakai `ProductReviewSnippet` dari frame Figma `778:202` dengan komentar,
+rating, dan jumlah ulasan nyata, tanpa pelanggan atau foto contoh. Header produk
+memakai nama dan gambar produk API. Avatar pembeli generik karena API tidak
+menyediakan fotonya. Halaman ini merupakan penghubung ke bagian ulasan, bukan
+implementasi seluruh detail produk, rekomendasi, chat, atau checkout di frame.
+Komponen cuplikan yang sama dapat dipasang pada detail produk bersama Regina.
+
+**Lihat Ulasan Lain** membuka daftar lengkap di `/reviews/store`,
 menggunakan `produk.seller.id` (ID SellerProfile) dan `produk.id` (UUID produk).
 Daftar difilter untuk produk yang dipilih, sedangkan ringkasan tetap seluruh toko.
 Data ID yang tidak lengkap menampilkan pesan dan tidak membuka daftar toko lain.
 `ProdukPage` memuat ulang katalog setelah halaman ulasan ditutup agar rating dan
 jumlah ulasan mengikuti data backend. Guest dapat membaca ulasan; token dan
 izin backend tetap mengatur foto serta tindakan pembeli/penjual/admin.
-Form tulis ulasan masih perlu dihubungkan dari pesanan selesai oleh modul Checkout.
+**Tulis Ulasan** meminta login untuk guest, lalu memakai form produksi dengan ID
+produk dan toko asli. Backend tetap memeriksa peran, pembelian selesai, dan
+duplikasi; respons gagal mempertahankan draft. Setelah sukses, cuplikan dimuat
+ulang dari API. Form juga masih perlu dihubungkan dari pesanan selesai oleh
+modul Checkout. Daftar lengkap memakai font lokal, komentar dalam bidang putih,
+dan ikon pohon aset Figma; filter, pagination, dan seluruh aksi tetap tersedia.
 
 Ringkasan rating dari backend selalu untuk seluruh toko. Daftar ulasan
 dapat difilter per produk sehingga kedua angka diberi label terpisah.
