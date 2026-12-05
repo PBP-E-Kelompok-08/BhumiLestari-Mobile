@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:bhumilestari_mobile/services/api_exception.dart';
 import 'package:bhumilestari_mobile/user/user_session.dart';
+import 'package:bhumilestari_mobile/theme/app_color.dart';
 
 import '../review.dart';
 import '../review_service.dart';
@@ -265,243 +266,271 @@ class _StoreReviewsPageState extends State<StoreReviewsPage> {
   @override
   Widget build(BuildContext context) {
     final data = _data;
-    return Scaffold(
-      backgroundColor: ReviewColors.canvas,
-      appBar: AppBar(
-        backgroundColor: ReviewColors.surface,
-        foregroundColor: ReviewColors.green,
-        title: Text(widget.productId == null ? 'Ulasan Toko' : 'Ulasan Produk'),
-        actions: [
-          if (widget.onPreviewModeration != null)
-            IconButton(
-              tooltip: 'Moderasi admin (pratinjau)',
-              icon: const Icon(Icons.admin_panel_settings_outlined),
-              onPressed: _mutating || _loading
-                  ? null
-                  : () async {
-                      setState(() => _mutating = true);
-                      try {
-                        final removed = await widget.onPreviewModeration!(
-                          context,
-                        );
-                        if (!mounted) return;
-                        for (final id in removed) {
-                          widget.onReviewChanged?.call(id, null);
-                        }
-                        await _load();
-                      } finally {
-                        if (mounted) setState(() => _mutating = false);
-                      }
-                    },
-            ),
-          if (widget.onPreviewRoleChanged != null)
-            PopupMenuButton<bool>(
-              tooltip: 'Ganti peran pratinjau',
-              enabled: !_mutating,
-              icon: Icon(
-                _managedStoreId == widget.storeId
-                    ? Icons.storefront_outlined
-                    : Icons.person_outline,
-              ),
-              onSelected: (seller) {
-                widget.onPreviewRoleChanged!(seller);
-                setState(() {
-                  _managedStoreId = seller ? widget.storeId : null;
-                  _reported.clear();
-                });
-                _load();
-              },
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: false, child: Text('Sebagai pembeli')),
-                PopupMenuItem(value: true, child: Text('Sebagai penjual')),
-              ],
-            ),
-        ],
+    return Theme(
+      data: Theme.of(context).copyWith(
+        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.forestGreen),
+        textTheme: Theme.of(context).textTheme.apply(fontFamily: 'ReviewLatin'),
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: ReviewColors.surface,
+          foregroundColor: ReviewColors.green,
+          titleSpacing: 8,
+          title: Text(
+            widget.productId == null ? 'Ulasan Toko' : 'Ulasan Produk',
+            style: const TextStyle(
+              fontFamily: 'ReviewPrompt',
+              fontSize: 18,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          actions: [
+            if (widget.onPreviewModeration != null)
+              IconButton(
+                tooltip: 'Moderasi admin (pratinjau)',
+                icon: const Icon(Icons.admin_panel_settings_outlined),
+                onPressed: _mutating || _loading
+                    ? null
+                    : () async {
+                        setState(() => _mutating = true);
+                        try {
+                          final removed = await widget.onPreviewModeration!(
+                            context,
+                          );
+                          if (!mounted) return;
+                          for (final id in removed) {
+                            widget.onReviewChanged?.call(id, null);
+                          }
+                          await _load();
+                        } finally {
+                          if (mounted) setState(() => _mutating = false);
+                        }
+                      },
+              ),
+            if (widget.onPreviewRoleChanged != null)
+              PopupMenuButton<bool>(
+                tooltip: 'Ganti peran pratinjau',
+                enabled: !_mutating,
+                icon: Icon(
+                  _managedStoreId == widget.storeId
+                      ? Icons.storefront_outlined
+                      : Icons.person_outline,
+                ),
+                onSelected: (seller) {
+                  widget.onPreviewRoleChanged!(seller);
+                  setState(() {
+                    _managedStoreId = seller ? widget.storeId : null;
+                    _reported.clear();
+                  });
+                  _load();
+                },
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: false, child: Text('Sebagai pembeli')),
+                  PopupMenuItem(value: true, child: Text('Sebagai penjual')),
+                ],
+              ),
+          ],
+        ),
+        body: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _error != null
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.cloud_off_outlined, size: 40),
+                      const SizedBox(height: 12),
+                      Text(_error!, textAlign: TextAlign.center),
+                      const SizedBox(height: 12),
+                      FilledButton(
+                        onPressed: () => _load(page: _page),
+                        child: const Text('Coba lagi'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : data == null
+            ? const SizedBox.shrink()
+            : RefreshIndicator(
+                onRefresh: _load,
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  physics: const AlwaysScrollableScrollPhysics(),
                   children: [
-                    const Icon(Icons.cloud_off_outlined, size: 40),
+                    Text(
+                      data.storeName,
+                      style: const TextStyle(
+                        fontFamily: 'ReviewPrompt',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.forestGreen,
+                      ),
+                    ),
                     const SizedBox(height: 12),
-                    Text(_error!, textAlign: TextAlign.center),
+                    Card(
+                      color: ReviewColors.surface,
+                      elevation: 0,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Rating seluruh toko'),
+                            Text(
+                              '${data.average.toStringAsFixed(1)} / 5',
+                              style: const TextStyle(
+                                fontFamily: 'ReviewPrompt',
+                                fontSize: 24,
+                                fontWeight: FontWeight.w500,
+                                color: AppColors.forestGreen,
+                              ),
+                            ),
+                            Text('${data.total} ulasan toko'),
+                            const SizedBox(height: 12),
+                            for (var rating = 5; rating >= 1; rating--)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 3,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Text('$rating'),
+                                    Image.asset(
+                                      'assets/images/review_tree.png',
+                                      width: 14,
+                                      height: 14,
+                                      excludeFromSemantics: true,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: LinearProgressIndicator(
+                                        color: ReviewColors.green,
+                                        backgroundColor: ReviewColors.canvas,
+                                        value: data.total == 0
+                                            ? 0
+                                            : (data.distribution[rating] ?? 0) /
+                                                  data.total,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Text('${data.distribution[rating] ?? 0}'),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: () => _load(page: _page),
-                      child: const Text('Coba lagi'),
+                    DropdownButtonFormField<String>(
+                      initialValue: _order,
+                      decoration: const InputDecoration(
+                        labelText: 'Urutan ulasan',
+                      ),
+                      items: const [
+                        DropdownMenuItem(
+                          value: 'terbaru',
+                          child: Text('Terbaru'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'tertinggi',
+                          child: Text('Rating tertinggi'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'terendah',
+                          child: Text('Rating terendah'),
+                        ),
+                      ],
+                      onChanged: (value) {
+                        _order = value ?? 'terbaru';
+                        _load();
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        ChoiceChip(
+                          label: const Text('Semua'),
+                          selected: _rating == null,
+                          onSelected: (_) {
+                            _rating = null;
+                            _load();
+                          },
+                        ),
+                        for (var rating = 5; rating >= 1; rating--)
+                          ChoiceChip(
+                            label: Text('$rating / 5'),
+                            selected: _rating == rating,
+                            onSelected: (_) {
+                              _rating = rating;
+                              _load();
+                            },
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      '${data.count} ulasan${widget.productId == null ? '' : ' produk ini'} sesuai filter',
+                    ),
+                    const SizedBox(height: 12),
+                    if (data.reviews.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 40),
+                        child: Text(
+                          'Belum ada ulasan sesuai filter.',
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    for (final review in data.reviews)
+                      ReviewCard(
+                        review: review,
+                        compact: true,
+                        busy: _mutating,
+                        onEdit: () => _edit(review),
+                        onDelete: () => _delete(review),
+                        onReport:
+                            _canManage(review) && !_reported.contains(review.id)
+                            ? () => _textAction(review, report: true)
+                            : null,
+                        onReply:
+                            _canManage(review) &&
+                                (review.reply == null || review.replyEditable)
+                            ? () => _textAction(review, report: false)
+                            : null,
+                        onDeleteReply:
+                            _canManage(review) && review.reply != null
+                            ? () => _deleteReply(review)
+                            : null,
+                      ),
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      children: [
+                        TextButton(
+                          onPressed: _page > 1
+                              ? () => _load(page: _page - 1)
+                              : null,
+                          child: const Text('Sebelumnya'),
+                        ),
+                        Text('Halaman $_page'),
+                        TextButton(
+                          onPressed: data.hasNext
+                              ? () => _load(page: _page + 1)
+                              : null,
+                          child: const Text('Berikutnya'),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-            )
-          : data == null
-          ? const SizedBox.shrink()
-          : RefreshIndicator(
-              onRefresh: _load,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                physics: const AlwaysScrollableScrollPhysics(),
-                children: [
-                  Text(
-                    data.storeName,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 12),
-                  Card(
-                    color: ReviewColors.surface,
-                    elevation: 0,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Rating seluruh toko'),
-                          Text(
-                            '${data.average.toStringAsFixed(1)} / 5',
-                            style: Theme.of(context).textTheme.headlineMedium
-                                ?.copyWith(color: ReviewColors.green),
-                          ),
-                          Text('${data.total} ulasan toko'),
-                          const SizedBox(height: 12),
-                          for (var rating = 5; rating >= 1; rating--)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 3),
-                              child: Row(
-                                children: [
-                                  Text('$rating'),
-                                  const Icon(
-                                    Icons.park,
-                                    size: 16,
-                                    color: ReviewColors.green,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: LinearProgressIndicator(
-                                      color: ReviewColors.green,
-                                      backgroundColor: ReviewColors.canvas,
-                                      value: data.total == 0
-                                          ? 0
-                                          : (data.distribution[rating] ?? 0) /
-                                                data.total,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Text('${data.distribution[rating] ?? 0}'),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<String>(
-                    initialValue: _order,
-                    decoration: const InputDecoration(
-                      labelText: 'Urutan ulasan',
-                    ),
-                    items: const [
-                      DropdownMenuItem(
-                        value: 'terbaru',
-                        child: Text('Terbaru'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'tertinggi',
-                        child: Text('Rating tertinggi'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'terendah',
-                        child: Text('Rating terendah'),
-                      ),
-                    ],
-                    onChanged: (value) {
-                      _order = value ?? 'terbaru';
-                      _load();
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      ChoiceChip(
-                        label: const Text('Semua'),
-                        selected: _rating == null,
-                        onSelected: (_) {
-                          _rating = null;
-                          _load();
-                        },
-                      ),
-                      for (var rating = 5; rating >= 1; rating--)
-                        ChoiceChip(
-                          label: Text('$rating / 5'),
-                          selected: _rating == rating,
-                          onSelected: (_) {
-                            _rating = rating;
-                            _load();
-                          },
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    '${data.count} ulasan${widget.productId == null ? '' : ' produk ini'} sesuai filter',
-                  ),
-                  const SizedBox(height: 12),
-                  if (data.reviews.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 40),
-                      child: Text(
-                        'Belum ada ulasan sesuai filter.',
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  for (final review in data.reviews)
-                    ReviewCard(
-                      review: review,
-                      busy: _mutating,
-                      onEdit: () => _edit(review),
-                      onDelete: () => _delete(review),
-                      onReport:
-                          _canManage(review) && !_reported.contains(review.id)
-                          ? () => _textAction(review, report: true)
-                          : null,
-                      onReply:
-                          _canManage(review) &&
-                              (review.reply == null || review.replyEditable)
-                          ? () => _textAction(review, report: false)
-                          : null,
-                      onDeleteReply: _canManage(review) && review.reply != null
-                          ? () => _deleteReply(review)
-                          : null,
-                    ),
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    children: [
-                      TextButton(
-                        onPressed: _page > 1
-                            ? () => _load(page: _page - 1)
-                            : null,
-                        child: const Text('Sebelumnya'),
-                      ),
-                      Text('Halaman $_page'),
-                      TextButton(
-                        onPressed: data.hasNext
-                            ? () => _load(page: _page + 1)
-                            : null,
-                        child: const Text('Berikutnya'),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+      ),
     );
   }
 }
