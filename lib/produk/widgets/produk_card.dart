@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:bhumilestari_mobile/config/api_config.dart';
 import 'package:bhumilestari_mobile/produk/model/produk.dart';
+import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
+import 'package:bhumilestari_mobile/reviews/screens/store_reviews_page.dart';
 
 const _darkGreen = Color(0xFF4A6B5D);
 const _lightGreen = Color(0xFFA9C27A);
@@ -27,12 +29,34 @@ class ProdukCard extends StatelessWidget {
     required this.role,
     required this.onDelete,
     this.onEdit,
+    this.onReviewsClosed,
   });
 
   final Produk produk;
   final String role;
   final VoidCallback onDelete;
   final VoidCallback? onEdit;
+  final Future<void> Function()? onReviewsClosed;
+
+  Future<void> _openReviews(BuildContext context) async {
+    final storeId = produk.seller?.id;
+    final productId = produk.id?.trim();
+    if (storeId == null ||
+        storeId <= 0 ||
+        productId == null ||
+        productId.isEmpty) {
+      showMessage(
+        context,
+        'Ulasan belum dapat dibuka karena data toko atau produk belum lengkap.',
+      );
+      return;
+    }
+    await Navigator.of(context).pushNamed(
+      AppRouteNames.storeReviews,
+      arguments: StoreReviewsArguments(storeId: storeId, productId: productId),
+    );
+    if (context.mounted) await onReviewsClosed?.call();
+  }
 
   String getImageUrl() {
     if (produk.imageUrl.startsWith('/')) {
@@ -118,7 +142,7 @@ class ProdukCard extends StatelessWidget {
 
   Widget buildButtons(BuildContext context) {
     final reviewButton = buildButton('Lihat Ulasan', _darkGreen, () {
-      showMessage(context, 'Belum tersedia');
+      _openReviews(context);
     });
 
     if (role == 'seller') {

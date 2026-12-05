@@ -37,8 +37,14 @@ Navigator.pushNamed(
 Import `navigation/app_route_names.dart` dan
 `reviews/screens/store_reviews_page.dart` melalui package aplikasi.
 Route `/reviews/store` memerlukan argumen; tidak ada toko contoh bawaan.
-Halaman belum dipasang ke placeholder Produk. Pemilik modul Produk dapat
-memasang pemanggilan di atas pada tombol **Lihat Ulasan Lain**.
+Tombol **Lihat Ulasan** pada `ProdukCard` sekarang membuka route tersebut
+menggunakan `produk.seller.id` (ID SellerProfile) dan `produk.id` (UUID produk).
+Daftar difilter untuk produk yang dipilih, sedangkan ringkasan tetap seluruh toko.
+Data ID yang tidak lengkap menampilkan pesan dan tidak membuka daftar toko lain.
+`ProdukPage` memuat ulang katalog setelah halaman ulasan ditutup agar rating dan
+jumlah ulasan mengikuti data backend. Guest dapat membaca ulasan; token dan
+izin backend tetap mengatur foto serta tindakan pembeli/penjual/admin.
+Form tulis ulasan masih perlu dihubungkan dari pesanan selesai oleh modul Checkout.
 
 Ringkasan rating dari backend selalu untuk seluruh toko. Daftar ulasan
 dapat difilter per produk sehingga kedua angka diberi label terpisah.
