@@ -48,8 +48,6 @@ class PengaturanAkunPage extends StatelessWidget {
       obscureText: isPassword,
       style: GoogleFonts.prompt(fontSize: 12),
       decoration: InputDecoration(
-        isDense: true,
-        filled: true,
         fillColor: Colors.grey.shade200,
         border: InputBorder.none,
         hintText: isPassword ? '**********' : null,
@@ -111,7 +109,7 @@ class PengaturanAkunPage extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      color: Colors.grey.shade200,
+      color: Colors.grey,
       child: Text(text, style: GoogleFonts.prompt(fontSize: 12)),
     );
   }
