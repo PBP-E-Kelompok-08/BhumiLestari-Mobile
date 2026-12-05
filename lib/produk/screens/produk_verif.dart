@@ -1,6 +1,5 @@
-// Letak: tetap di lokasi file lama (yang berisi ProductVerificationPage)
-
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:bhumilestari_mobile/config/api_endpoints.dart';
 import 'package:bhumilestari_mobile/produk/model/produk_verif.dart';
@@ -10,6 +9,7 @@ import 'package:bhumilestari_mobile/services/api_exception.dart';
 import 'package:bhumilestari_mobile/user/user_session.dart';
 import 'package:bhumilestari_mobile/widgets/app_bottom_navigation.dart';
 import 'package:bhumilestari_mobile/produk/widgets/produk_verif_widget.dart';
+import 'package:bhumilestari_mobile/theme/app_color.dart';
 
 String get _productsRoot =>
     ApiEndpoints.products.replaceFirst(RegExp(r'/+$'), '');
@@ -31,7 +31,7 @@ class ProductVerificationPage extends StatefulWidget {
 class _ProductVerificationPageState extends State<ProductVerificationPage> {
   final _api = UserSession.apiClient;
 
-  VerifStatus? _filter; // null = semua
+  VerifStatus? _filter;
   List<VerifProduct> _products = [];
   int _pending = 0;
   int _verified = 0;
@@ -47,7 +47,6 @@ class _ProductVerificationPageState extends State<ProductVerificationPage> {
     _load();
   }
 
-  // UserSession.user hanya cache di memori; currentUser() mengisinya dari profil.
   Future<void> _loadName() async {
     final user = await UserSession.currentUser();
     if (!mounted || user == null) return;
@@ -140,12 +139,9 @@ class _ProductVerificationPageState extends State<ProductVerificationPage> {
     await _review(p, {'action': 'reject', 'reason': reason}, 'Produk ditolak.');
   }
 
-  // Buka dokumen verifikasi penjual.
   Future<void> _openDocument(VerifProduct p) async {
     final messenger = ScaffoldMessenger.of(context);
 
-    // 1) Kalau API mengirim URL dokumen, buka langsung.
-    // 2) Kalau tidak, buka halaman verifikasi web admin (jika diisi).
     String raw = _webVerificationUrl;
     if (p.documentUrl != null && p.documentUrl!.isNotEmpty) {
       raw = p.documentUrl!;
@@ -175,13 +171,14 @@ class _ProductVerificationPageState extends State<ProductVerificationPage> {
     }
   }
 
-  // Isi daftar produk (loading / error / kosong / daftar kartu)
   List<Widget> _buildProductList() {
     if (_loading) {
       return [
         const Padding(
           padding: EdgeInsets.all(24),
-          child: Center(child: CircularProgressIndicator(color: verifForest)),
+          child: Center(
+            child: CircularProgressIndicator(color: AppColors.forestGreen),
+          ),
         ),
       ];
     }
@@ -212,12 +209,12 @@ class _ProductVerificationPageState extends State<ProductVerificationPage> {
   @override
   Widget build(BuildContext context) {
     final List<Widget> children = [
-      const Text(
+      Text(
         'Verifikasi Produk',
-        style: TextStyle(
+        style: GoogleFonts.changa(
           fontSize: 16,
-          fontWeight: FontWeight.w700,
-          color: verifInk,
+          fontWeight: FontWeight.bold,
+          color: AppColors.textDark,
         ),
       ),
       const SizedBox(height: 18),
@@ -239,7 +236,7 @@ class _ProductVerificationPageState extends State<ProductVerificationPage> {
     children.addAll(_buildProductList());
 
     return Scaffold(
-      backgroundColor: verifBg,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _load,
