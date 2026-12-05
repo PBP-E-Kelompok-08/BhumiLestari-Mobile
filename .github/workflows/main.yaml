@@ -72,6 +72,12 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Generate g.dart code
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Analyze the flutter code
+        run: flutter analyze
+
       - name: Build release APK
         run: >-
           flutter build apk --release --no-pub --target lib/main.dart
