@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:bhumilestari_mobile/services/api_exception.dart';
-import 'package:bhumilestari_mobile/services/product_api.dart';
-import 'package:bhumilestari_mobile/widgets/produk_form_widget.dart';
+import 'package:bhumilestari_mobile/produk/services/product_api.dart';
+import 'package:bhumilestari_mobile/produk/widgets/produk_form_widget.dart';
 
 class ProdukFormPage extends StatefulWidget {
   final Map<String, dynamic>? product;

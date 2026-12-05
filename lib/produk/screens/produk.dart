@@ -1,13 +1,13 @@
-import 'package:bhumilestari_mobile/produk_form.dart';
+import 'package:bhumilestari_mobile/produk/screens/produk_form.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:bhumilestari_mobile/model/produk.dart';
+import 'package:bhumilestari_mobile/produk/model/produk.dart';
 import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
 import 'package:bhumilestari_mobile/navigation/app_user_role.dart';
-import 'package:bhumilestari_mobile/services/product_api.dart';
+import 'package:bhumilestari_mobile/produk/services/product_api.dart';
 import 'package:bhumilestari_mobile/user/user_session.dart';
 import 'package:bhumilestari_mobile/widgets/app_bottom_navigation.dart';
-import 'package:bhumilestari_mobile/widgets/produk_card.dart';
+import 'package:bhumilestari_mobile/produk/widgets/produk_card.dart';
 
 class ProdukPage extends StatefulWidget {
   const ProdukPage({super.key});

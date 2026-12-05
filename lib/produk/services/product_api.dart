@@ -1,6 +1,6 @@
 import 'package:http/http.dart' as http;
 import 'package:bhumilestari_mobile/config/api_endpoints.dart';
-import 'package:bhumilestari_mobile/model/produk.dart';
+import 'package:bhumilestari_mobile/produk/model/produk.dart';
 import 'package:bhumilestari_mobile/services/api_client.dart';
 import 'package:bhumilestari_mobile/services/api_exception.dart';
 

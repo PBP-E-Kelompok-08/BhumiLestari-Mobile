@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:bhumilestari_mobile/config/api_config.dart';
-import 'package:bhumilestari_mobile/model/produk.dart';
+import 'package:bhumilestari_mobile/produk/model/produk.dart';
 
 const _darkGreen = Color(0xFF4A6B5D);
 const _lightGreen = Color(0xFFA9C27A);

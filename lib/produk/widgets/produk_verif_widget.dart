@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:bhumilestari_mobile/model/produk_verif.dart';
+import 'package:bhumilestari_mobile/produk/model/produk_verif.dart';
 
 const verifBg = Color(0xFFE9F1D3);
 const verifInk = Color(0xFF1F2D2A);

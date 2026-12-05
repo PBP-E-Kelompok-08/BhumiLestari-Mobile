@@ -3,13 +3,13 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:bhumilestari_mobile/config/api_endpoints.dart';
-import 'package:bhumilestari_mobile/model/produk_verif.dart';
+import 'package:bhumilestari_mobile/produk/model/produk_verif.dart';
 import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
 import 'package:bhumilestari_mobile/navigation/app_user_role.dart';
 import 'package:bhumilestari_mobile/services/api_exception.dart';
 import 'package:bhumilestari_mobile/user/user_session.dart';
 import 'package:bhumilestari_mobile/widgets/app_bottom_navigation.dart';
-import 'package:bhumilestari_mobile/widgets/produk_verif_widget.dart';
+import 'package:bhumilestari_mobile/produk/widgets/produk_verif_widget.dart';
 
 String get _productsRoot =>
     ApiEndpoints.products.replaceFirst(RegExp(r'/+$'), '');
