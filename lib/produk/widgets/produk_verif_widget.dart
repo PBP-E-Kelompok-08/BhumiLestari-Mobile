@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:bhumilestari_mobile/produk/model/produk_verif.dart';
-
-const verifBg = Color(0xFFE9F1D3);
-const verifInk = Color(0xFF1F2D2A);
-const verifMuted = Color(0xFF8A8F8C);
-const verifForest = Color(0xFF4D665A);
-const verifDanger = Color(0xFFB3402F);
+import 'package:bhumilestari_mobile/theme/app_color.dart';
 
 String statusLabel(VerifStatus status) {
   if (status == VerifStatus.pending) return 'Menunggu';
@@ -15,10 +11,10 @@ String statusLabel(VerifStatus status) {
 }
 
 Color statusColor(VerifStatus status) {
-  if (status == VerifStatus.pending) return const Color(0xFFFFD25E);
-  if (status == VerifStatus.verified) return const Color(0xFFA9BF7A);
-  if (status == VerifStatus.rejected) return const Color(0xFFF2B8B0);
-  return const Color(0xFFD9D9D9);
+  if (status == VerifStatus.pending) return AppColors.statusPending;
+  if (status == VerifStatus.verified) return AppColors.statusVerified;
+  if (status == VerifStatus.rejected) return AppColors.statusRejected;
+  return AppColors.statusExpired;
 }
 
 String formatTanggal(DateTime d) {
@@ -54,14 +50,17 @@ class SummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 16, color: verifInk)),
+          Text(
+            label,
+            style: GoogleFonts.prompt(fontSize: 16, color: AppColors.textDark),
+          ),
           const SizedBox(height: 8),
           Text(
             '$value',
-            style: const TextStyle(
+            style: GoogleFonts.prompt(
               fontSize: 24,
               fontWeight: FontWeight.w700,
-              color: verifInk,
+              color: AppColors.textDark,
             ),
           ),
         ],
@@ -89,18 +88,18 @@ class StatusFilter extends StatelessWidget {
     }
 
     return Container(
-      color: verifForest,
+      color: AppColors.forestGreen,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<VerifStatus?>(
           value: value,
           isExpanded: true,
-          dropdownColor: verifForest,
+          dropdownColor: AppColors.forestGreen,
           iconEnabledColor: Colors.white,
-          style: const TextStyle(color: Colors.white, fontSize: 13),
-          hint: const Text(
+          style: GoogleFonts.prompt(color: Colors.white, fontSize: 13),
+          hint: Text(
             'Filter Berdasarkan Status',
-            style: TextStyle(color: Colors.white, fontSize: 13),
+            style: GoogleFonts.prompt(color: Colors.white, fontSize: 13),
           ),
           items: items,
           onChanged: onChanged,
@@ -125,7 +124,7 @@ class StatusChip extends StatelessWidget {
       ),
       child: Text(
         statusLabel(status),
-        style: const TextStyle(fontSize: 12, color: verifInk),
+        style: GoogleFonts.prompt(fontSize: 12, color: AppColors.textDark),
       ),
     );
   }
@@ -148,16 +147,20 @@ class VerifProductCard extends StatelessWidget {
   Widget buildDocumentLink() {
     return InkWell(
       onTap: onOpenDocument,
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.picture_as_pdf_outlined, size: 18, color: verifForest),
-          SizedBox(width: 6),
+          const Icon(
+            Icons.picture_as_pdf_outlined,
+            size: 18,
+            color: AppColors.forestGreen,
+          ),
+          const SizedBox(width: 6),
           Text(
             'Lihat Dokumen',
-            style: TextStyle(
+            style: GoogleFonts.prompt(
               fontSize: 13,
-              color: verifForest,
+              color: AppColors.forestGreen,
               fontWeight: FontWeight.w600,
               decoration: TextDecoration.underline,
             ),
@@ -173,24 +176,24 @@ class VerifProductCard extends StatelessWidget {
         FilledButton(
           onPressed: onApprove,
           style: FilledButton.styleFrom(
-            backgroundColor: verifForest,
+            backgroundColor: AppColors.forestGreen,
             shape: const RoundedRectangleBorder(),
             minimumSize: const Size(0, 34),
             padding: const EdgeInsets.symmetric(horizontal: 14),
           ),
-          child: const Text('Setujui', style: TextStyle(fontSize: 12)),
+          child: Text('Setujui', style: GoogleFonts.prompt(fontSize: 12)),
         ),
         const SizedBox(width: 8),
         OutlinedButton(
           onPressed: onReject,
           style: OutlinedButton.styleFrom(
-            foregroundColor: verifDanger,
-            side: const BorderSide(color: verifDanger),
+            foregroundColor: AppColors.darkRed,
+            side: const BorderSide(color: AppColors.darkRed),
             shape: const RoundedRectangleBorder(),
             minimumSize: const Size(0, 34),
             padding: const EdgeInsets.symmetric(horizontal: 14),
           ),
-          child: const Text('Tolak', style: TextStyle(fontSize: 12)),
+          child: Text('Tolak', style: GoogleFonts.prompt(fontSize: 12)),
         ),
       ],
     );
@@ -198,16 +201,15 @@ class VerifProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const bold = TextStyle(
+    final bold = GoogleFonts.prompt(
       fontSize: 14,
       fontWeight: FontWeight.w700,
-      color: verifInk,
+      color: AppColors.textDark,
     );
     final p = product;
 
     final List<Widget> content = [
       Padding(
-        // sisakan ruang agar tidak tertutup chip
         padding: const EdgeInsets.only(right: 96),
         child: Text(p.name, style: bold.copyWith(fontSize: 15)),
       ),
@@ -216,7 +218,7 @@ class VerifProductCard extends StatelessWidget {
       const SizedBox(height: 10),
       Text(
         formatTanggal(p.createdDate),
-        style: const TextStyle(fontSize: 15, color: verifInk),
+        style: GoogleFonts.prompt(fontSize: 15, color: AppColors.textDark),
       ),
     ];
 
@@ -230,7 +232,7 @@ class VerifProductCard extends StatelessWidget {
       content.add(
         Text(
           p.verificationSummary,
-          style: const TextStyle(fontSize: 12, color: verifDanger),
+          style: GoogleFonts.prompt(fontSize: 12, color: AppColors.darkRed),
         ),
       );
     }
@@ -267,10 +269,10 @@ class EmptyState extends StatelessWidget {
       width: double.infinity,
       color: Colors.white,
       padding: const EdgeInsets.all(20),
-      child: const Text(
+      child: Text(
         'Belum ada produk untuk filter ini.',
         textAlign: TextAlign.center,
-        style: TextStyle(color: verifMuted),
+        style: GoogleFonts.prompt(color: AppColors.textGrey),
       ),
     );
   }
@@ -293,17 +295,17 @@ class ErrorState extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: verifDanger),
+            style: GoogleFonts.prompt(color: AppColors.darkRed),
           ),
           const SizedBox(height: 12),
           OutlinedButton(
             onPressed: onRetry,
             style: OutlinedButton.styleFrom(
-              foregroundColor: verifForest,
-              side: const BorderSide(color: verifForest),
+              foregroundColor: AppColors.forestGreen,
+              side: const BorderSide(color: AppColors.forestGreen),
               shape: const RoundedRectangleBorder(),
             ),
-            child: const Text('Coba lagi'),
+            child: Text('Coba lagi', style: GoogleFonts.prompt()),
           ),
         ],
       ),
@@ -311,7 +313,6 @@ class ErrorState extends StatelessWidget {
   }
 }
 
-// ---------- Dialog tolak (alasan wajib diisi, maks. 500 karakter sesuai API) ----------
 class RejectDialog extends StatefulWidget {
   const RejectDialog({super.key});
 
@@ -333,16 +334,19 @@ class _RejectDialogState extends State<RejectDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       shape: const RoundedRectangleBorder(),
-      title: const Text('Tolak Produk', style: TextStyle(fontSize: 16)),
+      title: Text('Tolak Produk', style: GoogleFonts.prompt(fontSize: 16)),
       content: Form(
         key: _formKey,
         child: TextFormField(
           controller: _controller,
           maxLines: 4,
           maxLength: 500,
-          decoration: const InputDecoration(
+          style: GoogleFonts.prompt(),
+          decoration: InputDecoration(
             hintText: 'Tulis alasan penolakan',
-            border: OutlineInputBorder(borderRadius: BorderRadius.zero),
+            hintStyle: GoogleFonts.prompt(),
+            errorStyle: GoogleFonts.prompt(),
+            border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
           ),
           validator: (v) {
             if (v == null || v.trim().isEmpty) {
@@ -355,7 +359,7 @@ class _RejectDialogState extends State<RejectDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Batal'),
+          child: Text('Batal', style: GoogleFonts.prompt()),
         ),
         FilledButton(
           onPressed: () {
@@ -364,10 +368,10 @@ class _RejectDialogState extends State<RejectDialog> {
             }
           },
           style: FilledButton.styleFrom(
-            backgroundColor: verifDanger,
+            backgroundColor: AppColors.darkRed,
             shape: const RoundedRectangleBorder(),
           ),
-          child: const Text('Kirim penolakan'),
+          child: Text('Kirim penolakan', style: GoogleFonts.prompt()),
         ),
       ],
     );

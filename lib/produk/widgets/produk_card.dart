@@ -1,12 +1,8 @@
+import 'package:bhumilestari_mobile/theme/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:bhumilestari_mobile/config/api_config.dart';
 import 'package:bhumilestari_mobile/produk/model/produk.dart';
-
-const _darkGreen = Color(0xFF4A6B5D);
-const _lightGreen = Color(0xFFA9C27A);
-const _red = Color(0xFFCF5B4F);
-const _orange = Color(0xFFC98A3B);
 
 String formatRupiah(num angka) {
   final teks = angka.toInt().toString();
@@ -53,7 +49,7 @@ class ProdukCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: _orange,
+        color: AppColors.orange,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
@@ -117,7 +113,7 @@ class ProdukCard extends StatelessWidget {
   }
 
   Widget buildButtons(BuildContext context) {
-    final reviewButton = buildButton('Lihat Ulasan', _darkGreen, () {
+    final reviewButton = buildButton('Lihat Ulasan', AppColors.darkGreen, () {
       showMessage(context, 'Belum tersedia');
     });
 
@@ -126,7 +122,7 @@ class ProdukCard extends StatelessWidget {
         children: [
           reviewButton,
           const SizedBox(width: 8),
-          buildButton('Edit Produk', _lightGreen, () {
+          buildButton('Edit Produk', AppColors.lightGreen, () {
             if (onEdit != null) {
               onEdit!();
             } else {
@@ -134,7 +130,7 @@ class ProdukCard extends StatelessWidget {
             }
           }),
           const SizedBox(width: 8),
-          buildButton('Hapus Produk', _red, onDelete),
+          buildButton('Hapus Produk', AppColors.red, onDelete),
         ],
       );
     }
@@ -144,7 +140,7 @@ class ProdukCard extends StatelessWidget {
         children: [
           reviewButton,
           const SizedBox(width: 8),
-          buildButton('Hapus Produk', _red, onDelete),
+          buildButton('Hapus Produk', AppColors.red, onDelete),
         ],
       );
     }
@@ -153,7 +149,7 @@ class ProdukCard extends StatelessWidget {
       children: [
         reviewButton,
         const SizedBox(width: 8),
-        buildButton('+ Tambah ke Keranjang', _lightGreen, () {
+        buildButton('+ Tambah ke Keranjang', AppColors.lightGreen, () {
           if (role == 'guest') {
             showMessage(context, 'Silakan login dulu');
           } else {

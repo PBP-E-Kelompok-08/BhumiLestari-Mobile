@@ -64,7 +64,6 @@ class _ProdukFormPageState extends State<ProdukFormPage> {
     return (harga * (100 - diskon) / 100).round();
   }
 
-  // Teks pada tombol pilih file
   String get _teksSertifikat {
     if (_sertifikat != null) return _sertifikat!.name;
     if (_isEdit) return 'Ganti sertifikat (opsional)';
