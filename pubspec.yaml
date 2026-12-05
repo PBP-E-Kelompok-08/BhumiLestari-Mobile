@@ -43,6 +43,8 @@ dependencies:
   provider: ^6.1.5+1
   json_annotation: ^4.12.0
   pbp_django_auth: ^0.4.0
+  file_picker: ^13.4.1
+  url_launcher: ^6.3.0
 
 dev_dependencies:
   flutter_test:
@@ -62,7 +64,6 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-
 import 'package:bhumilestari_mobile/config/api_config.dart';
 import 'package:bhumilestari_mobile/model/produk.dart';
 
@@ -9,17 +8,31 @@ const _lightGreen = Color(0xFFA9C27A);
 const _red = Color(0xFFCF5B4F);
 const _orange = Color(0xFFC98A3B);
 
+String formatRupiah(num angka) {
+  final teks = angka.toInt().toString();
+  var hasil = '';
+  for (var i = 0; i < teks.length; i++) {
+    if (i > 0 && (teks.length - i) % 3 == 0) {
+      hasil += '.';
+    }
+    hasil += teks[i];
+  }
+  return 'Rp. $hasil';
+}
+
 class ProdukCard extends StatelessWidget {
   const ProdukCard({
     super.key,
     required this.produk,
     required this.role,
     required this.onDelete,
+    this.onEdit,
   });
 
   final Produk produk;
   final String role;
   final VoidCallback onDelete;
+  final VoidCallback? onEdit;
 
   String getImageUrl() {
     if (produk.imageUrl.startsWith('/')) {
@@ -45,7 +58,7 @@ class ProdukCard extends StatelessWidget {
       ),
       child: Text(
         'Diskon: ${produk.discount.toInt()}%',
-        style: GoogleFonts.changa(color: Colors.white, fontSize: 11),
+        style: GoogleFonts.prompt(color: Colors.white, fontSize: 11),
       ),
     );
   }
@@ -53,6 +66,7 @@ class ProdukCard extends StatelessWidget {
   Widget buildStatus() {
     var statusText = '';
     var statusColor = Colors.grey;
+
     if (produk.status == 'verified' || produk.status == 'approved') {
       statusText = 'Terverifikasi';
       statusColor = Colors.green;
@@ -78,7 +92,7 @@ class ProdukCard extends StatelessWidget {
       ),
       child: Text(
         statusText,
-        style: GoogleFonts.changa(
+        style: GoogleFonts.prompt(
           color: statusColor.shade800,
           fontSize: 12,
           fontWeight: FontWeight.bold,
@@ -97,7 +111,7 @@ class ProdukCard extends StatelessWidget {
           elevation: 0,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         ),
-        child: Text(label, style: GoogleFonts.changa(fontSize: 12)),
+        child: Text(label, style: GoogleFonts.prompt(fontSize: 12)),
       ),
     );
   }
@@ -113,7 +127,11 @@ class ProdukCard extends StatelessWidget {
           reviewButton,
           const SizedBox(width: 8),
           buildButton('Edit Produk', _lightGreen, () {
-            showMessage(context, 'Belum tersedia');
+            if (onEdit != null) {
+              onEdit!();
+            } else {
+              showMessage(context, 'Belum tersedia');
+            }
           }),
           const SizedBox(width: 8),
           buildButton('Hapus Produk', _red, onDelete),
@@ -175,14 +193,14 @@ class ProdukCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               produk.name,
-              style: GoogleFonts.changa(fontWeight: FontWeight.bold),
+              style: GoogleFonts.prompt(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Row(
               children: [
                 Text(
-                  'Rp. ${produk.finalPrice.toInt()}',
-                  style: GoogleFonts.changa(),
+                  formatRupiah(produk.finalPrice),
+                  style: GoogleFonts.prompt(),
                 ),
                 const SizedBox(width: 8),
                 buildDiscount(),
@@ -191,7 +209,7 @@ class ProdukCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               reviewText,
-              style: GoogleFonts.changa(fontSize: 12, color: Colors.black45),
+              style: GoogleFonts.prompt(fontSize: 12, color: Colors.black45),
             ),
             buildStatus(),
             const SizedBox(height: 10),

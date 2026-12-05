@@ -1,9 +1,10 @@
+import 'package:bhumilestari_mobile/produk_form.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:bhumilestari_mobile/model/produk.dart';
 import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
 import 'package:bhumilestari_mobile/navigation/app_user_role.dart';
-import 'package:bhumilestari_mobile/services/api_client.dart';
+import 'package:bhumilestari_mobile/services/product_api.dart';
 import 'package:bhumilestari_mobile/user/user_session.dart';
 import 'package:bhumilestari_mobile/widgets/app_bottom_navigation.dart';
 import 'package:bhumilestari_mobile/widgets/produk_card.dart';
@@ -16,7 +17,7 @@ class ProdukPage extends StatefulWidget {
 }
 
 class _ProdukPageState extends State<ProdukPage> {
-  final _api = ApiClient();
+  final _productApi = ProductApi();
 
   List<Produk> _products = [];
   bool _isLoading = true;
@@ -37,7 +38,7 @@ class _ProdukPageState extends State<ProdukPage> {
     if (user != null) {
       setState(() {
         _role = '${user['role'] ?? 'buyer'}';
-        _name = '${user['full_name'] ?? user['name'] ?? user['name']}';
+        _name = '${user['full_name'] ?? user['name'] ?? user['username']}';
       });
     }
     _loadProducts();
@@ -50,29 +51,10 @@ class _ProdukPageState extends State<ProdukPage> {
     });
 
     try {
-      String path = '/api/v1/products/';
-      if (_role == 'seller') {
-        path = '/api/v1/products/mine/';
-      }
-
-      final hasToken = await _api.hasToken();
-      final response = await _api.getJson(
-        path,
-        queryParameters: _keyword.isEmpty ? null : {'q': _keyword},
-        authenticated: _role == 'seller' || hasToken,
+      final products = await _productApi.getProducts(
+        role: _role,
+        keyword: _keyword,
       );
-
-      List data = [];
-      if (response is List) {
-        data = response;
-      } else if (response is Map) {
-        data = response['products'] ?? [];
-      }
-
-      List<Produk> products = [];
-      for (var item in data) {
-        products.add(Produk.fromJson(item));
-      }
 
       setState(() {
         _products = products;
@@ -91,6 +73,25 @@ class _ProdukPageState extends State<ProdukPage> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _addProduct() async {
+    final hasil = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const ProdukFormPage()),
+    );
+    if (hasil == true) _loadProducts();
+  }
+
+  Future<void> _editProduct(Produk product) async {
+    final hasil = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            ProdukFormPage(product: _productApi.toFormData(product)),
+      ),
+    );
+    if (hasil == true) _loadProducts();
+  }
+
   Future<void> _deleteProduct(Produk product) async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -104,7 +105,7 @@ class _ProdukPageState extends State<ProdukPage> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Ya, Hapus'),
+            child: const Text('Ya, Hapus', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -112,19 +113,14 @@ class _ProdukPageState extends State<ProdukPage> {
     if (confirm != true) return;
 
     try {
-      String path = '/api/v1/products/mine/${product.id}/';
-      if (_role == 'admin') {
-        path = '/api/v1/products/${product.id}/'; // cek dulu di urls.py Django
-      }
-      await _api.deleteJson(path);
+      await _productApi.deleteProduct(role: _role, id: '${product.id}');
       _showMessage('Produk dihapus');
       _loadProducts();
     } catch (e) {
-      _showMessage('Gagal menghapus: ${apiErrorMessage(e)}');
+      _showMessage('Gagal menghapus: ${_productApi.errorMessage(e)}');
     }
   }
 
-  // Ubah String role jadi enum untuk navbar
   AppUserRole _getRole() {
     if (_role == 'seller') return AppUserRole.seller;
     if (_role == 'buyer') return AppUserRole.buyer;
@@ -132,25 +128,8 @@ class _ProdukPageState extends State<ProdukPage> {
     return AppUserRole.guest;
   }
 
-  // Banner untuk seller kalau ada produk yang masih pending
-  Widget _buildPendingBanner(int count) {
-    if (count == 0) {
-      return const SizedBox();
-    }
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      padding: const EdgeInsets.all(12),
-      color: const Color(0xFFF5E3B5),
-      child: Text(
-        '$count produk menunggu verifikasi admin.',
-        style: GoogleFonts.changa(fontSize: 12),
-      ),
-    );
-  }
-
   Widget _buildMessage(String text) {
-    return Center(child: Text(text, style: GoogleFonts.changa()));
+    return Center(child: Text(text, style: GoogleFonts.prompt()));
   }
 
   Widget _buildProductList() {
@@ -165,7 +144,7 @@ class _ProdukPageState extends State<ProdukPage> {
           children: [
             Text(
               'Gagal memuat produk. Coba lagi.',
-              style: GoogleFonts.changa(),
+              style: GoogleFonts.prompt(),
             ),
             ElevatedButton(
               onPressed: _loadProducts,
@@ -183,32 +162,16 @@ class _ProdukPageState extends State<ProdukPage> {
       return _buildMessage('Produk tidak ditemukan.');
     }
 
-    // Hitung produk pending (hanya untuk seller)
-    int pendingCount = 0;
-    if (_role == 'seller') {
-      for (var p in _products) {
-        if (p.status == 'pending') {
-          pendingCount++;
-        }
-      }
-    }
-
-    return Column(
-      children: [
-        _buildPendingBanner(pendingCount),
-        Expanded(
-          child: ListView.builder(
-            itemCount: _products.length,
-            itemBuilder: (context, index) {
-              return ProdukCard(
-                produk: _products[index],
-                role: _role,
-                onDelete: () => _deleteProduct(_products[index]),
-              );
-            },
-          ),
-        ),
-      ],
+    return ListView.builder(
+      itemCount: _products.length,
+      itemBuilder: (context, index) {
+        return ProdukCard(
+          produk: _products[index],
+          role: _role,
+          onDelete: () => _deleteProduct(_products[index]),
+          onEdit: () => _editProduct(_products[index]),
+        );
+      },
     );
   }
 
@@ -221,18 +184,11 @@ class _ProdukPageState extends State<ProdukPage> {
       greeting = 'Selamat Datang $_name!';
     }
 
-    String hint = 'Cari produk di sini';
-    if (_role == 'seller') {
-      hint = 'Cari produk Anda di sini';
-    }
-
-    // Tombol tambah hanya untuk seller
     Widget? addButton;
     if (_role == 'seller') {
       addButton = FloatingActionButton(
-        onPressed: () => _showMessage('Belum tersedia'),
+        onPressed: _addProduct,
         backgroundColor: const Color(0xFF6B8B7D),
-        foregroundColor: const Color(0xFFF5EBC0),
         elevation: 0,
         shape: const CircleBorder(),
         child: const Icon(Icons.add, size: 32),
@@ -264,9 +220,9 @@ class _ProdukPageState extends State<ProdukPage> {
                   ),
                   const SizedBox(height: 12),
                   TextField(
-                    style: GoogleFonts.changa(fontSize: 12),
-                    decoration: InputDecoration(
-                      hintText: hint,
+                    style: GoogleFonts.prompt(fontSize: 12),
+                    decoration: const InputDecoration(
+                      hintText: 'Cari produk di sini',
                       filled: true,
                       fillColor: Colors.white,
                       border: InputBorder.none,
