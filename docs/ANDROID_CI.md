@@ -40,3 +40,8 @@ Golden tests dijalankan bersama tes lain pada Windows. Jika tes visual gagal,
 gambar pembanding diunggah sebagai artifact `golden-failures-<run_number>`
 selama 7 hari. Periksa gambar tersebut sebelum mengganti baseline. Hasil lokal
 yang lolos masih perlu dikonfirmasi pada runner GitHub Windows.
+
+Fixture waktu golden test ulasan memakai tanggal/jam lokal tetap yang
+diserialisasi ke UTC. Aplikasi kemudian tetap menjalankan konversi `toLocal()`.
+Dengan demikian label jam pada screenshot sama walaupun zona waktu laptop dan
+runner berbeda; timestamp UTC nyata dan konversi waktu produksi tidak diubah.

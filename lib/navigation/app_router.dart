@@ -6,6 +6,8 @@ import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
 import 'package:bhumilestari_mobile/navigation/feature_placeholder_page.dart';
 import 'package:bhumilestari_mobile/produk/screens/produk.dart';
 import 'package:bhumilestari_mobile/reviews/screens/store_reviews_page.dart';
+import 'package:bhumilestari_mobile/reviews/screens/product_reviews_page.dart';
+import 'package:bhumilestari_mobile/produk/model/produk.dart';
 import 'package:bhumilestari_mobile/reviews/screens/review_form_page.dart';
 import 'package:bhumilestari_mobile/reviews/screens/moderation_reports_page.dart';
 import 'package:bhumilestari_mobile/user/screens/login.dart';
@@ -16,6 +18,22 @@ abstract final class AppRouter {
   static final Map<String, WidgetBuilder> routes = {
     AppRouteNames.home: (_) => const OurHomePage(),
     AppRouteNames.products: (_) => const ProdukPage(),
+    AppRouteNames.productReviews: (context) {
+      final product = ModalRoute.of(context)?.settings.arguments;
+      if (product is! Produk ||
+          product.seller == null ||
+          product.seller!.id <= 0 ||
+          (product.id?.trim().isEmpty ?? true)) {
+        return const Scaffold(
+          body: Center(
+            child: Text(
+              'Pilih produk yang memiliki data toko terlebih dahulu.',
+            ),
+          ),
+        );
+      }
+      return ProductReviewsPage(product: product);
+    },
     AppRouteNames.writeReview: (context) {
       final arguments = ModalRoute.of(context)?.settings.arguments;
       if (arguments is! ReviewFormArguments ||

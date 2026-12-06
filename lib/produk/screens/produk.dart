@@ -35,6 +35,7 @@ class _ProdukPageState extends State<ProdukPage> {
 
   Future<void> _loadUser() async {
     final user = await UserSession.currentUser();
+    if (!mounted) return;
     if (user != null) {
       setState(() {
         _role = '${user['role'] ?? 'buyer'}';
@@ -45,6 +46,7 @@ class _ProdukPageState extends State<ProdukPage> {
   }
 
   Future<void> _loadProducts() async {
+    if (!mounted) return;
     setState(() {
       _isLoading = true;
       _hasError = false;
@@ -56,11 +58,13 @@ class _ProdukPageState extends State<ProdukPage> {
         keyword: _keyword,
       );
 
+      if (!mounted) return;
       setState(() {
         _products = products;
         _isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _hasError = true;
         _isLoading = false;
@@ -162,16 +166,20 @@ class _ProdukPageState extends State<ProdukPage> {
       return _buildMessage('Produk tidak ditemukan.');
     }
 
-    return ListView.builder(
-      itemCount: _products.length,
-      itemBuilder: (context, index) {
-        return ProdukCard(
-          produk: _products[index],
-          role: _role,
-          onDelete: () => _deleteProduct(_products[index]),
-          onEdit: () => _editProduct(_products[index]),
-        );
-      },
+    return ScrollConfiguration(
+      behavior: ScrollConfiguration.of(context).copyWith(overscroll: false),
+      child: ListView.builder(
+        itemCount: _products.length,
+        itemBuilder: (context, index) {
+          return ProdukCard(
+            produk: _products[index],
+            role: _role,
+            onDelete: () => _deleteProduct(_products[index]),
+            onEdit: () => _editProduct(_products[index]),
+            onReviewsClosed: _loadProducts,
+          );
+        },
+      ),
     );
   }
 

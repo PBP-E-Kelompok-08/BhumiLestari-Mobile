@@ -1,13 +1,14 @@
 import 'dart:convert';
 
-// import 'package:flutter/material.dart';
-// import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import 'package:bhumilestari_mobile/config/api_endpoints.dart';
-// import 'package:bhumilestari_mobile/main.dart';
+import 'package:bhumilestari_mobile/navigation/app_user_role.dart';
+import 'package:bhumilestari_mobile/widgets/app_bottom_navigation.dart';
 import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
 import 'package:bhumilestari_mobile/navigation/app_router.dart';
 import 'package:bhumilestari_mobile/services/api_client.dart';
@@ -31,6 +32,13 @@ class _MemoryTokenStore implements AuthTokenStore {
 
 void main() {
   const baseUrl = 'https://api.example.test';
+  setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
+    UserSession.user = null;
+  });
+  tearDown(() {
+    UserSession.user = null;
+  });
 
   test('register mengirim field lengkap dan menyimpan token', () async {
     final store = _MemoryTokenStore();
@@ -138,17 +146,63 @@ void main() {
     );
   });
 
-  // testWidgets('tab Pengguna saat belum login menampilkan Login & Sign Up', (
-  //   WidgetTester tester,
-  // ) async {
-  //   FlutterSecureStorage.setMockInitialValues({});
-  //   await tester.pumpWidget(const MyApp());
+  Widget navigationApp(
+    AppUserRole role,
+    void Function(String) onRoute,
+  ) => MaterialApp(
+    home: Scaffold(
+      body: const Text('Halaman awal'),
+      bottomNavigationBar: AppBottomNavigationBar(
+        role: role,
+        currentRoute: AppRouteNames.products,
+      ),
+    ),
+    onGenerateRoute: (settings) {
+      onRoute(settings.name!);
+      // These probes check route dispatch without submitting authentication.
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => Scaffold(body: Text('Tujuan ${settings.name}')),
+      );
+    },
+  );
 
-  //   await tester.tap(find.text('Pengguna'));
-  //   await tester.pumpAndSettle();
+  testWidgets('guest memiliki tab Login yang membuka route login', (
+    tester,
+  ) async {
+    String? destination;
+    await tester.pumpWidget(
+      navigationApp(AppUserRole.guest, (route) => destination = route),
+    );
+    expect(find.text('Pengguna'), findsNothing);
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+    expect(destination, AppRouteNames.login);
+    expect(find.text('Tujuan ${AppRouteNames.login}'), findsOneWidget);
+  });
 
-  //   expect(find.text('Kamu belum login'), findsOneWidget);
-  //   expect(find.widgetWithText(ListTile, 'Login'), findsOneWidget);
-  //   expect(find.widgetWithText(ListTile, 'Sign Up'), findsOneWidget);
-  // });
+  for (final action in [
+    ('Login', AppRouteNames.login),
+    ('Sign Up', AppRouteNames.register),
+  ]) {
+    testWidgets('menu Pengguna tanpa sesi membuka ${action.$1}', (
+      tester,
+    ) async {
+      String? destination;
+      // A previously rendered buyer tab must handle an absent/expired session.
+      await tester.pumpWidget(
+        navigationApp(AppUserRole.buyer, (route) => destination = route),
+      );
+      await tester.tap(find.text('Pengguna'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kamu belum login'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'Login'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'Sign Up'), findsOneWidget);
+      await tester.tap(find.widgetWithText(ListTile, action.$1));
+      await tester.pumpAndSettle();
+      expect(destination, action.$2);
+      expect(find.text('Tujuan ${action.$2}'), findsOneWidget);
+      expect(find.text('Kamu belum login'), findsNothing);
+    });
+  }
 }
