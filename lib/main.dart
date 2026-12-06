@@ -37,7 +37,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFE9F3CF)),
         useMaterial3: true,
       ),
-      initialRoute: AppRouteNames.home,
+      initialRoute: AppRouteNames.login,
       routes: AppRouter.routes,
     );
   }
