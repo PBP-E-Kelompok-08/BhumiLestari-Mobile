@@ -57,7 +57,7 @@ class ProductReviewSnippet extends StatelessWidget {
                   ),
                   const SizedBox(width: 2),
                   Text(
-                    average.toStringAsFixed(1),
+                    '${average.toStringAsFixed(1)} / 5',
                     style: const TextStyle(
                       fontFamily: 'ReviewPrompt',
                       fontSize: 12,

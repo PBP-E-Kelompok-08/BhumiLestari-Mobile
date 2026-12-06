@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -119,7 +120,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Toko Hijau'), findsOneWidget);
     expect(find.text('Rating seluruh toko'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Bagus sekali'), 200);
+    await tester.scrollUntilVisible(
+      find.text('Bagus sekali'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('a****l'), findsOneWidget);
     expect(find.text('Login untuk melihat 1 foto ulasan.'), findsOneWidget);
     expect(find.text('Terima kasih!'), findsOneWidget);
@@ -145,6 +150,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('Belum ada ulasan sesuai filter.'),
       200,
+      scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Belum ada ulasan sesuai filter.'), findsOneWidget);
   });
@@ -170,5 +176,156 @@ void main() {
     await tester.tap(find.text('Coba lagi'));
     await tester.pumpAndSettle();
     expect(find.text('Toko Hijau'), findsOneWidget);
+  });
+
+  testWidgets(
+    'load more appends, retains reviews on failure and resets on filter',
+    (tester) async {
+      tester.view.physicalSize = const Size(412, 915);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      var failNext = true;
+      final requests = <Uri>[];
+      final client = ApiClient(
+        tokenStore: MemoryTokenStore(),
+        client: MockClient((request) async {
+          requests.add(request.url);
+          final second = request.url.queryParameters['page'] == '2';
+          if (second && failNext) {
+            failNext = false;
+            return http.Response('{"detail":"Koneksi terputus"}', 503);
+          }
+          final data = responseData();
+          data['count'] = 2;
+          data['next'] = second ? null : '?page=2';
+          if (second) {
+            final reviews = data['ulasan'] as List;
+            data['ulasan'] = [
+              ...reviews,
+              {
+                ...reviews.first as Map<String, dynamic>,
+                'id': 4,
+                'komentar': 'Ulasan kedua',
+              },
+            ];
+          }
+          return http.Response(jsonEncode(data), 200);
+        }),
+      );
+      addTearDown(client.close);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: StoreReviewsPage(
+            storeId: 1,
+            productId: 'product-id',
+            service: ReviewService(client),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(StretchingOverscrollIndicator), findsNothing);
+      expect(find.text('Sebelumnya'), findsNothing);
+      expect(find.text('Berikutnya'), findsNothing);
+      final vertical = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('load-more-reviews')),
+        200,
+        scrollable: vertical,
+      );
+      await tester.tap(find.byKey(const Key('load-more-reviews')));
+      await tester.pumpAndSettle();
+      expect(find.text('Koneksi terputus'), findsOneWidget);
+      expect(find.byKey(const ValueKey('review-3')), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Coba muat lagi'),
+        120,
+        scrollable: vertical,
+      );
+      await tester.tap(find.text('Coba muat lagi'));
+      await tester.pumpAndSettle();
+      expect(requests.map((uri) => uri.queryParameters['page']), [
+        '1',
+        '2',
+        '2',
+      ]);
+      expect(find.text('Format data ulasan tidak sesuai.'), findsNothing);
+      expect(find.text('Koneksi terputus'), findsNothing);
+      expect(find.byKey(const ValueKey('review-3')), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('review-4')),
+        120,
+        scrollable: vertical,
+      );
+      expect(find.byKey(const ValueKey('review-4')), findsOneWidget);
+      expect(find.byKey(const Key('load-more-reviews')), findsNothing);
+      expect(requests.last.queryParameters['produk'], 'product-id');
+      await tester.drag(
+        find.byKey(const Key('store-reviews-scroll')),
+        const Offset(0, 1500),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('review-rating-5')));
+      await tester.pumpAndSettle();
+      expect(requests.last.queryParameters['page'], '1');
+      expect(requests.last.queryParameters['rating'], '5');
+      expect(find.byKey(const ValueKey('review-4')), findsNothing);
+      await tester.tap(find.byKey(const Key('review-sort')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Rating tertinggi'));
+      await tester.pumpAndSettle();
+      expect(requests.last.queryParameters, {
+        'page': '1',
+        'urut': 'tertinggi',
+        'rating': '5',
+        'produk': 'product-id',
+      });
+    },
+  );
+
+  testWidgets('changing filters ignores a late load-more response', (
+    tester,
+  ) async {
+    final pending = Completer<http.Response>();
+    var moreRequests = 0;
+    final client = ApiClient(
+      tokenStore: MemoryTokenStore(),
+      client: MockClient((request) async {
+        if (request.url.queryParameters['page'] == '2') {
+          moreRequests++;
+          return pending.future;
+        }
+        final filtered = request.url.queryParameters['rating'] == '5';
+        final data = responseData(empty: filtered);
+        data['next'] = filtered ? null : '?page=2';
+        return http.Response(jsonEncode(data), 200);
+      }),
+    );
+    addTearDown(client.close);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StoreReviewsPage(storeId: 1, service: ReviewService(client)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('load-more-reviews')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(const Key('load-more-reviews')));
+    await tester.pump();
+    expect(moreRequests, 1);
+    await tester.drag(
+      find.byKey(const Key('store-reviews-scroll')),
+      const Offset(0, 1200),
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('review-rating-5')));
+    await tester.pumpAndSettle();
+    pending.complete(http.Response(jsonEncode(responseData()), 200));
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada ulasan sesuai filter.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('review-3')), findsNothing);
   });
 }

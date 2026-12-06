@@ -124,6 +124,17 @@ void main() {
       expect(find.byType(ProductReviewSnippet), findsOneWidget);
       expect(find.text('Nyaman dipakai setiap hari.'), findsOneWidget);
       expect(find.text('Ulasan (10)'), findsOneWidget);
+      expect(find.text('4.2 / 5'), findsOneWidget);
+      final productHeader = find.byKey(const Key('review-product-header'));
+      final storeHeader = find.byKey(const Key('review-store-header'));
+      expect(
+        tester.getBottomLeft(productHeader).dy,
+        lessThan(tester.getTopLeft(storeHeader).dy),
+      );
+      expect(
+        tester.getBottomLeft(storeHeader).dy,
+        lessThan(tester.getTopLeft(find.byType(ProductReviewSnippet)).dy),
+      );
       expect(find.text('1 ulasan untuk produk ini'), findsOneWidget);
       expect(find.text('Grace Carey'), findsNothing);
       expect(find.text('Tote Bag Plain Series'), findsNothing);
@@ -166,6 +177,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(StoreReviewsPage), findsOneWidget);
       expect(requests, 2);
+      expect(find.text('4.2 / 5'), findsOneWidget);
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('goldens/product_reviews_list.png'),
