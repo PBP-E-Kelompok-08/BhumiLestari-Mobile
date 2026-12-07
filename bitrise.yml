@@ -1,0 +1,69 @@
+---
+format_version: '26'
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+project_type: flutter
+
+app:
+  envs:
+  - BITRISE_FLUTTER_PROJECT_LOCATION: "."
+    opts:
+      is_expand: false
+  - API_BASE_URL: https://sultan-noor-bhumilestari.pws.cs.ui.ac.id/
+    opts:
+      is_expand: false
+
+meta:
+  bitrise.io:
+    stack: linux-docker-android-22.04
+
+# Manual builds only. Do not add automatic triggers until the team's quota is known.
+workflows:
+  build_app:
+    description: |
+      Builds the Android release APK from a main commit already verified by
+      GitHub CI. Complete tests, including Windows golden tests, remain in
+      .github/workflows/main.yaml; they are not compared on a Linux renderer.
+    steps:
+    - git-clone@8: {}
+    - script@1:
+        title: Verify GitHub CI for this exact main commit
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euo pipefail
+            cd "$BITRISE_SOURCE_DIR/$BITRISE_FLUTTER_PROJECT_LOCATION"
+            python3 tools/ci/require_github_ci.py --output "$BITRISE_DEPLOY_DIR/github-ci.json"
+    - flutter-installer@1:
+        inputs:
+        - version: "3.47.9"
+    - set-java-version@1:
+        inputs:
+        - set_java_version: "17"
+    - restore-dart-cache@3: {}
+    - script@1:
+        title: Prepare and analyze Flutter app
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euo pipefail
+            cd "$BITRISE_SOURCE_DIR/$BITRISE_FLUTTER_PROJECT_LOCATION"
+            java -version
+            flutter --version
+            flutter pub get
+            dart run build_runner build
+            flutter analyze --no-pub
+    - script@1:
+        title: Build Bhumi Lestari release APK
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euo pipefail
+            cd "$BITRISE_SOURCE_DIR/$BITRISE_FLUTTER_PROJECT_LOCATION"
+            BUILD_NUMBER="$(git show -s --format=%ct HEAD)"
+            flutter build apk --release --no-pub --target lib/main.dart \
+              --build-number="$BUILD_NUMBER" \
+              --dart-define="API_BASE_URL=$API_BASE_URL"
+            mkdir -p "$BITRISE_DEPLOY_DIR"
+            cp build/app/outputs/flutter-apk/app-release.apk "$BITRISE_DEPLOY_DIR/Bhumi Lestari.apk"
+    - save-dart-cache@1: {}
+    - deploy-to-bitrise-io@3: {}

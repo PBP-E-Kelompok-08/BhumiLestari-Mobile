@@ -46,3 +46,8 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Generated json_serializable files
+*.g.dart
+# Local cache for CI helper scripts.
+__pycache__/

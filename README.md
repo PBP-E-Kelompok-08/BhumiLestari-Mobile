@@ -60,9 +60,9 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 | Operasi | Guest | Buyer | Seller | Admin |
 |---|---|---|---|---|
 | Create | - | - | `POST /api/v1/products/mine/` | - |
-| Read (daftar produk) | `GET /api/v1/products/` | `GET /api/v1/products/` | `GET /api/v1/products/mine/` | `GET /api/v1/products/admin/verification/` |
-| Read (detail per produk) | `GET /api/v1/products/<product_id>/` | `GET /api/v1/products/<product_id>/` | `GET /api/v1/products/mine/<product_id>/` | `GET /api/v1/products/admin/verification/<product_id>/` |
-| Update | - | - | `PATCH /api/v1/products/mine/<product_id>/` | `PATCH /api/v1/products/admin/verification/<product_id>/` |
+| Read (daftar produk) | `GET /api/v1/products/` | `GET /api/v1/products/` | `GET /api/v1/products/mine/` | `GET /api/v1/products/verifikasi/` |
+| Read (detail per produk) | `GET /api/v1/products/<product_id>/` | `GET /api/v1/products/<product_id>/` | `GET /api/v1/products/mine/<product_id>/` | - |
+| Update | - | - | `POST /api/v1/products/mine/<product_id>/` | `POST` / `PATCH /api/v1/products/<product_id>/tinjau/` |
 | Delete | - | - | `DELETE /api/v1/products/mine/<product_id>/` | - |
 
 ### Endpoint DRF Modul Ulasan Toko - Sultan Noor Dafiq
@@ -136,6 +136,13 @@ Bottom navigation disusun berdasarkan role:
 
 ## Tautan Design Figma 
 https://www.figma.com/design/JG0Xg7sLjXzbTzazoMqXJY/Project-E08?m=auto&t=nzirHQ1MJJJQBQYP-6
+
+## Build dan Distribusi Android
+
+Nama aplikasi Android: **Bhumi Lestari**, dengan ikon bunga dari logo proyek.
+Konfigurasi Bitrise dan cara menghubungkan repo tersedia di
+[docs/BITRISE.md](docs/BITRISE.md). Build Bitrise dipicu manual setelah CI
+GitHub untuk commit `main` yang sama berhasil.
 
 ## Tautan APK
 (INCOMING)

@@ -1,22 +1,42 @@
 import 'package:flutter/material.dart';
 
+import 'package:bhumilestari_mobile/account_settings.dart';
 import 'package:bhumilestari_mobile/chat.dart';
 import 'package:bhumilestari_mobile/menu.dart';
 import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
 import 'package:bhumilestari_mobile/navigation/feature_placeholder_page.dart';
-import 'package:bhumilestari_mobile/produk.dart';
+import 'package:bhumilestari_mobile/produk/screens/produk.dart';
 import 'package:bhumilestari_mobile/reviews/screens/store_reviews_page.dart';
+import 'package:bhumilestari_mobile/reviews/screens/product_reviews_page.dart';
+import 'package:bhumilestari_mobile/produk/model/produk.dart';
 import 'package:bhumilestari_mobile/reviews/screens/review_form_page.dart';
 import 'package:bhumilestari_mobile/reviews/screens/moderation_reports_page.dart';
 import 'package:bhumilestari_mobile/user/screens/login.dart';
 import 'package:bhumilestari_mobile/user/screens/register.dart';
 import 'package:bhumilestari_mobile/cart/cart.dart';
 
+import 'package:bhumilestari_mobile/produk/screens/produk_verif.dart';
 
 abstract final class AppRouter {
   static final Map<String, WidgetBuilder> routes = {
     AppRouteNames.home: (_) => const OurHomePage(),
     AppRouteNames.products: (_) => const ProdukPage(),
+    AppRouteNames.productReviews: (context) {
+      final product = ModalRoute.of(context)?.settings.arguments;
+      if (product is! Produk ||
+          product.seller == null ||
+          product.seller!.id <= 0 ||
+          (product.id?.trim().isEmpty ?? true)) {
+        return const Scaffold(
+          body: Center(
+            child: Text(
+              'Pilih produk yang memiliki data toko terlebih dahulu.',
+            ),
+          ),
+        );
+      }
+      return ProductReviewsPage(product: product);
+    },
     AppRouteNames.writeReview: (context) {
       final arguments = ModalRoute.of(context)?.settings.arguments;
       if (arguments is! ReviewFormArguments ||
@@ -54,19 +74,16 @@ abstract final class AppRouter {
       description: 'Analitik penjualan seller akan ditampilkan di sini.',
       icon: Icons.bar_chart_outlined,
     ),
-    AppRouteNames.chat: (_) => const BuyerChatListPage(),
+    AppRouteNames.chat: (_) => const ChatEntryPage(),
     AppRouteNames.profile: (_) => const FeaturePlaceholderPage(
       title: 'Profil Pengguna',
       description: 'Profil dan pengaturan akun akan ditampilkan di sini.',
       icon: Icons.person_outline,
     ),
+    AppRouteNames.accountSettings: (_) => const PengaturanAkunPage(),
     AppRouteNames.login: (_) => const LoginPage(),
     AppRouteNames.register: (_) => const RegisterPage(),
-    AppRouteNames.productVerification: (_) => const FeaturePlaceholderPage(
-      title: 'Verifikasi Produk',
-      description: 'Antrean verifikasi produk untuk admin.',
-      icon: Icons.verified_outlined,
-    ),
+    AppRouteNames.productVerification: (_) => const ProductVerificationPage(),
     AppRouteNames.reviewModeration: (_) => const ModerationReportsPage(),
   };
 }

@@ -37,8 +37,28 @@ Navigator.pushNamed(
 Import `navigation/app_route_names.dart` dan
 `reviews/screens/store_reviews_page.dart` melalui package aplikasi.
 Route `/reviews/store` memerlukan argumen; tidak ada toko contoh bawaan.
-Halaman belum dipasang ke placeholder Produk. Pemilik modul Produk dapat
-memasang pemanggilan di atas pada tombol **Lihat Ulasan Lain**.
+Tombol **Lihat Ulasan** pada `ProdukCard` sekarang membuka `/reviews/product`
+(`AppRouteNames.productReviews`) dengan objek `Produk` dari API. Halaman ini
+memakai `ProductReviewSnippet` dari frame Figma `778:202` dengan komentar,
+rating, dan jumlah ulasan nyata, tanpa pelanggan atau foto contoh. Header produk
+memakai nama dan gambar produk API. Avatar pembeli generik karena API tidak
+menyediakan fotonya. Halaman ini merupakan penghubung ke bagian ulasan, bukan
+implementasi seluruh detail produk, rekomendasi, chat, atau checkout di frame.
+Komponen cuplikan yang sama dapat dipasang pada detail produk bersama Regina.
+
+**Lihat Ulasan Lain** membuka daftar lengkap di `/reviews/store`,
+menggunakan `produk.seller.id` (ID SellerProfile) dan `produk.id` (UUID produk).
+Daftar difilter untuk produk yang dipilih, sedangkan ringkasan tetap seluruh toko.
+Data ID yang tidak lengkap menampilkan pesan dan tidak membuka daftar toko lain.
+`ProdukPage` memuat ulang katalog setelah halaman ulasan ditutup agar rating dan
+jumlah ulasan mengikuti data backend. Guest dapat membaca ulasan; token dan
+izin backend tetap mengatur foto serta tindakan pembeli/penjual/admin.
+**Tulis Ulasan** meminta login untuk guest, lalu memakai form produksi dengan ID
+produk dan toko asli. Backend tetap memeriksa peran, pembelian selesai, dan
+duplikasi; respons gagal mempertahankan draft. Setelah sukses, cuplikan dimuat
+ulang dari API. Form juga masih perlu dihubungkan dari pesanan selesai oleh
+modul Checkout. Daftar lengkap memakai font lokal, komentar dalam bidang putih,
+dan ikon pohon aset Figma; filter, pagination, dan seluruh aksi tetap tersedia.
 
 Ringkasan rating dari backend selalu untuk seluruh toko. Daftar ulasan
 dapat difilter per produk sehingga kedua angka diberi label terpisah.
@@ -167,3 +187,46 @@ Pengujian mencakup token/kontrak request, izin, filter/pagination, konfirmasi,
 penguncian kirim ganda, konflik laporan, dan ketiga alur penjual → admin → publik
 di MockClient. Validasi dengan akun nyata di PWS dan integrasi modul lain tetap
 perlu dilakukan sebelum menyatakan fitur siap untuk penggunaan akhir.
+
+
+## Penyegaran daftar ulasan
+
+Daftar memakai ringkasan toko dua kolom, kartu ulasan dengan teks lebih besar,
+filter rating horizontal, dan menu pengurutan ringkas. Ringkasan tetap milik
+seluruh toko; jumlah hasil mengikuti filter produk/rating.
+
+Tombol **Muat ulasan lainnya** menambahkan hasil halaman API berikutnya ke
+daftar yang sama tanpa mengganti ulasan sebelumnya. Kegagalan memuat tambahan
+mempertahankan daftar dan menyediakan coba ulang. Mengganti filter, urutan,
+pull-to-refresh, atau menyelesaikan perubahan ulasan memuat ulang dari halaman
+pertama. Respons request lama diabaikan setelah filter berubah. Efek stretching
+dan glow dimatikan pada daftar dan filter horizontal; pull-to-refresh tetap aktif.
+
+
+Urutan halaman ulasan produk: identitas produk → informasi toko → cuplikan
+ulasan. Rata-rata ditulis konsisten dengan satu desimal dan skala yang sama
+(misalnya `5.0 / 5`) pada cuplikan maupun ringkasan daftar. Rating individual
+dan pilihan filter tetap berupa bilangan bulat 1–5.
+
+Foto tersedia melalui form ulasan baru (maks. 3 foto, 2 MB/foto, JPG/PNG/WEBP).
+Daftar ulasan menampilkan thumbnail jika server mengizinkan akses; tamu melihat
+keterangan login ketika foto terkunci. Cuplikan produk saat ini hanya memuat
+teks ulasan. Video dan pengambilan langsung dari kamera belum tersedia.
+
+
+## Membuka dan memperbesar foto ulasan
+
+Thumbnail foto pada kartu ulasan dapat diketuk untuk membuka penampil layar
+penuh, dimulai dari foto yang dipilih. Pengguna dapat mencubit (1–4x), mengetuk
+dua kali untuk zoom/reset, menggeser gambar saat diperbesar, serta berpindah foto
+melalui swipe atau panah. Swipe antar-foto dinonaktifkan saat gambar diperbesar
+agar tidak bertabrakan dengan pan; tombol reset zoom tetap tersedia.
+
+Tombol tutup atau tombol kembali perangkat mengembalikan pengguna ke daftar
+ulasan. Foto gagal dimuat menyediakan coba ulang. Foto terkunci tetap tidak
+dimuat atau diberi tombol pembuka; penampil hanya menerima URL yang sudah
+diberikan backend sesuai izin akun. Ini belum mencakup zoom foto katalog produk.
+
+Tes `review_photo_viewer_test.dart` memakai PNG lokal melalui respons HTTP
+terkontrol untuk memeriksa foto terkunci, pilihan thumbnail, pinch/double-tap,
+navigasi foto, penutupan, dan coba ulang.
