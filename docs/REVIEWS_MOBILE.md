@@ -212,3 +212,21 @@ Foto tersedia melalui form ulasan baru (maks. 3 foto, 2 MB/foto, JPG/PNG/WEBP).
 Daftar ulasan menampilkan thumbnail jika server mengizinkan akses; tamu melihat
 keterangan login ketika foto terkunci. Cuplikan produk saat ini hanya memuat
 teks ulasan. Video dan pengambilan langsung dari kamera belum tersedia.
+
+
+## Membuka dan memperbesar foto ulasan
+
+Thumbnail foto pada kartu ulasan dapat diketuk untuk membuka penampil layar
+penuh, dimulai dari foto yang dipilih. Pengguna dapat mencubit (1–4x), mengetuk
+dua kali untuk zoom/reset, menggeser gambar saat diperbesar, serta berpindah foto
+melalui swipe atau panah. Swipe antar-foto dinonaktifkan saat gambar diperbesar
+agar tidak bertabrakan dengan pan; tombol reset zoom tetap tersedia.
+
+Tombol tutup atau tombol kembali perangkat mengembalikan pengguna ke daftar
+ulasan. Foto gagal dimuat menyediakan coba ulang. Foto terkunci tetap tidak
+dimuat atau diberi tombol pembuka; penampil hanya menerima URL yang sudah
+diberikan backend sesuai izin akun. Ini belum mencakup zoom foto katalog produk.
+
+Tes `review_photo_viewer_test.dart` memakai PNG lokal melalui respons HTTP
+terkontrol untuk memeriksa foto terkunci, pilihan thumbnail, pinch/double-tap,
+navigasi foto, penutupan, dan coba ulang.
