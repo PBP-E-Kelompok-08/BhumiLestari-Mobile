@@ -105,10 +105,7 @@ List<Widget> _memberItems(
       title: Text('Pengaturan Akun', style: GoogleFonts.prompt()),
       onTap: () {
         Navigator.pop(sheetContext);
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Pengaturan akun sedang dalam tahap pengembangan'),
-          behavior: SnackBarBehavior.floating,
-        ));
+        Navigator.pushNamed(context, AppRouteNames.accountSettings);
       },
     ),
     ListTile(
