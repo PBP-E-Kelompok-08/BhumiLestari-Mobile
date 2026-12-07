@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../review.dart';
+import '../screens/review_photo_viewer.dart';
 
 abstract final class ReviewColors {
   static const canvas = Color(0xFFE9F3D2);
@@ -155,15 +156,54 @@ class ReviewCard extends StatelessWidget {
                   separatorBuilder: (_, _) => const SizedBox(width: 8),
                   itemBuilder: (context, index) => ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: Image.network(
-                      review.photos[index],
-                      width: 90,
-                      height: 90,
-                      fit: BoxFit.cover,
-                      semanticLabel: 'Foto ulasan ${index + 1}',
-                      errorBuilder: (_, _, _) => const SizedBox(
-                        width: 90,
-                        child: Icon(Icons.broken_image_outlined),
+                    child: Tooltip(
+                      message: 'Perbesar foto ulasan ${index + 1}',
+                      child: InkWell(
+                        key: ValueKey('open-review-photo-${review.id}-$index'),
+                        onTap: () => Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => ReviewPhotoViewer(
+                              photos: review.photos,
+                              initialIndex: index,
+                            ),
+                          ),
+                        ),
+                        child: Stack(
+                          children: [
+                            Image.network(
+                              review.photos[index],
+                              width: 90,
+                              height: 90,
+                              fit: BoxFit.cover,
+                              semanticLabel: 'Foto ulasan ${index + 1}',
+                              errorBuilder: (_, _, _) => const SizedBox(
+                                width: 90,
+                                height: 90,
+                                child: Icon(Icons.broken_image_outlined),
+                              ),
+                            ),
+                            const Positioned(
+                              right: 4,
+                              bottom: 4,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: Colors.black54,
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(6),
+                                  ),
+                                ),
+                                child: Padding(
+                                  padding: EdgeInsets.all(3),
+                                  child: Icon(
+                                    Icons.zoom_in_rounded,
+                                    size: 16,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
