@@ -14,7 +14,7 @@ import 'package:bhumilestari_mobile/navigation/app_navigation_config.dart';
 import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
 import 'package:bhumilestari_mobile/navigation/app_router.dart';
 import 'package:bhumilestari_mobile/navigation/app_user_role.dart';
-import 'package:bhumilestari_mobile/user/screens/login.dart';
+import 'package:bhumilestari_mobile/produk/screens/produk.dart';
 import 'package:bhumilestari_mobile/user/user_session.dart';
 import 'package:bhumilestari_mobile/widgets/app_bottom_navigation.dart';
 
@@ -52,13 +52,13 @@ void main() {
   tearDown(() {
     UserSession.user = null;
   });
-  testWidgets('aplikasi dibuka langsung di halaman login', (
+  testWidgets('menampilkan halaman utama BhumiLestari', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const MyApp());
 
-    expect(find.byType(LoginPage), findsOneWidget);
-    expect(find.text('Log In'), findsOneWidget);
+    expect(find.byType(ProdukPage), findsOneWidget);
+    expect(find.textContaining('Selamat Datang'), findsOneWidget);
   });
 
   testWidgets('tab Produk membuka route katalog dari navigasi buyer', (
