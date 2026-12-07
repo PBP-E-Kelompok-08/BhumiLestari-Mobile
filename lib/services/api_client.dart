@@ -38,14 +38,30 @@ class ApiClient {
     bool authenticated = true,
   }) => _send('POST', path, body: body, authenticated: authenticated);
 
+  Future<Object?> putJson(
+    String path, {
+    Object? body,
+    bool authenticated = true,
+  }) => _send('PUT', path, body: body, authenticated: authenticated);
+
   Future<Object?> patchJson(
     String path, {
     Object? body,
     bool authenticated = true,
   }) => _send('PATCH', path, body: body, authenticated: authenticated);
 
-  Future<Object?> deleteJson(String path, {bool authenticated = true}) =>
-      _send('DELETE', path, authenticated: authenticated);
+  Future<Object?> deleteJson(
+    String path, {
+    Map<String, String>? queryParameters,
+    Object? body,
+    bool authenticated = true,
+  }) => _send(
+    'DELETE',
+    path,
+    queryParameters: queryParameters,
+    body: body,
+    authenticated: authenticated,
+  );
 
   Future<Object?> postMultipart(
     String path, {
@@ -126,8 +142,9 @@ class ApiClient {
       final response = switch (method) {
         'GET' => _client.get(uri, headers: headers),
         'POST' => _client.post(uri, headers: headers, body: encodedBody),
+        'PUT' => _client.put(uri, headers: headers, body: encodedBody),
         'PATCH' => _client.patch(uri, headers: headers, body: encodedBody),
-        'DELETE' => _client.delete(uri, headers: headers),
+        'DELETE' => _client.delete(uri, headers: headers, body: encodedBody),
         _ => throw ArgumentError.value(method, 'method'),
       };
       return _handleResponse(await response.timeout(timeout));
@@ -160,7 +177,9 @@ class ApiClient {
       return data;
     }
 
-    final detail = data is Map<String, dynamic> ? data['detail'] : null;
+    final detail = data is Map<String, dynamic>
+        ? (data['detail'] ?? data['message'])
+        : null;
     throw ApiException(
       message: detail is String ? detail : 'Permintaan API gagal.',
       statusCode: response.statusCode,
