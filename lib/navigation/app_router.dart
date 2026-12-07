@@ -10,6 +10,8 @@ import 'package:bhumilestari_mobile/reviews/screens/review_form_page.dart';
 import 'package:bhumilestari_mobile/reviews/screens/moderation_reports_page.dart';
 import 'package:bhumilestari_mobile/user/screens/login.dart';
 import 'package:bhumilestari_mobile/user/screens/register.dart';
+import 'package:bhumilestari_mobile/cart/cart.dart';
+
 
 abstract final class AppRouter {
   static final Map<String, WidgetBuilder> routes = {
@@ -41,11 +43,7 @@ abstract final class AppRouter {
       );
     },
     AppRouteNames.legacyProducts: (_) => const ProdukPage(),
-    AppRouteNames.cart: (_) => const FeaturePlaceholderPage(
-      title: 'Keranjang',
-      description: 'Halaman keranjang akan dihubungkan ke Checkout API.',
-      icon: Icons.shopping_cart_outlined,
-    ),
+    AppRouteNames.cart: (_) => const CartPage(),
     AppRouteNames.orders: (_) => const FeaturePlaceholderPage(
       title: 'Pesanan',
       description: 'Riwayat dan status pesanan akan ditampilkan di sini.',
