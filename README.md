@@ -137,5 +137,12 @@ Bottom navigation disusun berdasarkan role:
 ## Tautan Design Figma 
 https://www.figma.com/design/JG0Xg7sLjXzbTzazoMqXJY/Project-E08?m=auto&t=nzirHQ1MJJJQBQYP-6
 
+## Build dan Distribusi Android
+
+Nama aplikasi Android: **Bhumi Lestari**, dengan ikon bunga dari logo proyek.
+Konfigurasi Bitrise dan cara menghubungkan repo tersedia di
+[docs/BITRISE.md](docs/BITRISE.md). Build Bitrise dipicu manual setelah CI
+GitHub untuk commit `main` yang sama berhasil.
+
 ## Tautan APK
 (INCOMING)
