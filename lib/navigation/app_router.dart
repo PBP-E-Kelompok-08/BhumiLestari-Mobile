@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:bhumilestari_mobile/account_settings.dart';
 import 'package:bhumilestari_mobile/chat.dart';
 import 'package:bhumilestari_mobile/menu.dart';
 import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
@@ -81,6 +82,7 @@ abstract final class AppRouter {
       description: 'Profil dan pengaturan akun akan ditampilkan di sini.',
       icon: Icons.person_outline,
     ),
+    AppRouteNames.accountSettings: (_) => const PengaturanAkunPage(),
     AppRouteNames.login: (_) => const LoginPage(),
     AppRouteNames.register: (_) => const RegisterPage(),
     AppRouteNames.productVerification: (_) => const ProductVerificationPage(),
