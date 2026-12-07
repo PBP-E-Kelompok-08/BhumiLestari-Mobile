@@ -67,6 +67,7 @@ class ApiClient {
     String path, {
     required Map<String, String> fields,
     required List<http.MultipartFile> files,
+    String method = 'POST',
   }) async {
     final token = await tokenStore.read();
     if (token == null || token.isEmpty) {
@@ -77,7 +78,7 @@ class ApiClient {
     }
     final request =
         http.MultipartRequest(
-            'POST',
+            method,
             ApiConfig.buildUri(path, baseUrlOverride: baseUrl),
           )
           ..headers.addAll({

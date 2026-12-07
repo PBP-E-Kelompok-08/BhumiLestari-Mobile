@@ -45,7 +45,7 @@ class _LoginPageState extends State<LoginPage> {
           session.user['username'] ??
           '';
       Navigator.pushNamedAndRemoveUntil(
-          context, AppRouteNames.home, (route) => false);
+          context, AppRouteNames.products, (route) => false);
       showAuthSnack(context, 'Selamat datang, $name!');
     } catch (e) {
       if (!mounted) return;

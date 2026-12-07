@@ -187,3 +187,28 @@ Pengujian mencakup token/kontrak request, izin, filter/pagination, konfirmasi,
 penguncian kirim ganda, konflik laporan, dan ketiga alur penjual → admin → publik
 di MockClient. Validasi dengan akun nyata di PWS dan integrasi modul lain tetap
 perlu dilakukan sebelum menyatakan fitur siap untuk penggunaan akhir.
+
+
+## Penyegaran daftar ulasan
+
+Daftar memakai ringkasan toko dua kolom, kartu ulasan dengan teks lebih besar,
+filter rating horizontal, dan menu pengurutan ringkas. Ringkasan tetap milik
+seluruh toko; jumlah hasil mengikuti filter produk/rating.
+
+Tombol **Muat ulasan lainnya** menambahkan hasil halaman API berikutnya ke
+daftar yang sama tanpa mengganti ulasan sebelumnya. Kegagalan memuat tambahan
+mempertahankan daftar dan menyediakan coba ulang. Mengganti filter, urutan,
+pull-to-refresh, atau menyelesaikan perubahan ulasan memuat ulang dari halaman
+pertama. Respons request lama diabaikan setelah filter berubah. Efek stretching
+dan glow dimatikan pada daftar dan filter horizontal; pull-to-refresh tetap aktif.
+
+
+Urutan halaman ulasan produk: identitas produk → informasi toko → cuplikan
+ulasan. Rata-rata ditulis konsisten dengan satu desimal dan skala yang sama
+(misalnya `5.0 / 5`) pada cuplikan maupun ringkasan daftar. Rating individual
+dan pilihan filter tetap berupa bilangan bulat 1–5.
+
+Foto tersedia melalui form ulasan baru (maks. 3 foto, 2 MB/foto, JPG/PNG/WEBP).
+Daftar ulasan menampilkan thumbnail jika server mengizinkan akses; tamu melihat
+keterangan login ketika foto terkunci. Cuplikan produk saat ini hanya memuat
+teks ulasan. Video dan pengambilan langsung dari kamera belum tersedia.

@@ -52,6 +52,18 @@ class UserSession {
     }
   }
 
+  /// Hapus sesi di perangkat saja, tanpa memanggil server.
+  /// Dipakai setelah akun dihapus (token di server sudah ikut terhapus).
+  static Future<void> clearLocal() async {
+    user = null;
+    await apiClient.clearToken();
+    try {
+      await _storage.delete(key: _rememberKey);
+    } catch (_) {
+      // Storage tidak tersedia: abaikan.
+    }
+  }
+
   static Future<void> logout() async {
     try {
       await auth.logout();

@@ -118,17 +118,33 @@ class ProdukCard extends StatelessWidget {
     );
   }
 
-  Widget buildButton(String label, Color color, VoidCallback onPressed) {
+  Widget buildButton(
+    String label,
+    Color color,
+    VoidCallback onPressed, {
+    int flex = 2,
+  }) {
     return Expanded(
+      flex: flex,
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: color,
           foregroundColor: Colors.white,
           elevation: 0,
+          minimumSize: const Size.fromHeight(44),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         ),
-        child: Text(label, style: GoogleFonts.prompt(fontSize: 12)),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            maxLines: 1,
+            softWrap: false,
+            style: GoogleFonts.prompt(fontSize: 13),
+          ),
+        ),
       ),
     );
   }
@@ -176,7 +192,7 @@ class ProdukCard extends StatelessWidget {
           } else {
             showMessage(context, 'Masuk keranjang');
           }
-        }),
+        }, flex: 3),
       ],
     );
   }

@@ -37,24 +37,24 @@ class ReviewCard extends StatelessWidget {
         '${date.day.toString().padLeft(2, '0')}/'
         '${date.month.toString().padLeft(2, '0')}/${date.year}';
     return Card(
-      color: ReviewColors.surface,
+      color: compact ? Colors.white : ReviewColors.surface,
       elevation: 0,
       shape: compact
-          ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(5))
+          ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))
           : null,
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
-        padding: EdgeInsets.all(compact ? 12 : 16),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 CircleAvatar(
-                  radius: compact ? 12.5 : 20,
+                  radius: compact ? 18 : 20,
                   backgroundColor: ReviewColors.canvas,
                   foregroundColor: ReviewColors.green,
-                  child: Icon(Icons.person_outline, size: compact ? 17 : 24),
+                  child: Icon(Icons.person_outline, size: compact ? 22 : 24),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -108,7 +108,7 @@ class ReviewCard extends StatelessWidget {
                 Text(
                   '$dateLabel${review.edited ? ' · Diedit' : ''}',
                   style: compact
-                      ? const TextStyle(fontSize: 10, color: Color(0xFF5B6B63))
+                      ? const TextStyle(fontSize: 12, color: Color(0xFF5B6B63))
                       : Theme.of(context).textTheme.bodySmall,
                 ),
               ],
@@ -118,33 +118,19 @@ class ReviewCard extends StatelessWidget {
               review.productName,
               style: TextStyle(
                 color: ReviewColors.green,
-                fontSize: compact ? 11 : null,
+                fontSize: compact ? 12 : null,
               ),
             ),
             if (review.comment.isNotEmpty) ...[
               const SizedBox(height: 8),
-              if (compact)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    review.comment,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      height: 1.4,
-                      color: Color(0xFF3C4A45),
-                    ),
-                  ),
-                )
-              else
-                Text(review.comment),
+              Text(
+                review.comment,
+                style: const TextStyle(
+                  fontSize: 14,
+                  height: 1.6,
+                  color: Color(0xFF3C4A45),
+                ),
+              ),
             ],
             if (review.photosLocked) ...[
               const SizedBox(height: 12),
@@ -243,8 +229,8 @@ class ReviewRating extends StatelessWidget {
                   index < rating
                       ? 'assets/images/review_tree.png'
                       : 'assets/images/review_tree_empty.png',
-                  width: 14,
-                  height: 14,
+                  width: 17,
+                  height: 17,
                 )
               : Icon(
                   index < rating ? Icons.park : Icons.park_outlined,
