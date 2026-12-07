@@ -1,3 +1,4 @@
+import 'package:bhumilestari_mobile/checkout/checkout.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
@@ -9,6 +10,7 @@ const Color primaryColor = Color(0xFF4D665D);
 const Color creamColor = Color(0xFFFBF8EB);
 const Color brownColor = Color(0xFF402819);
 const Color dividerColor = Color(0xFFE6E3D6);
+const Color imagePlaceholderColor = Color(0xFFF1F1F1);
 
 class CartItem {
   CartItem({
@@ -125,7 +127,7 @@ class _CartPageState extends State<CartPage> {
     );
   }
 
-  // Header mengikuti area atas desain Figma.
+  // Header 
   Widget _buildHeader() {
     return Container(
       height: 27,
@@ -157,7 +159,7 @@ class _CartPageState extends State<CartPage> {
     );
   }
 
-  // Kartu produk berukuran 366 x 154.
+  // Product Card
   Widget _buildCartCard(CartItem item) {
     return Center(
       child: Container(
@@ -196,11 +198,6 @@ class _CartPageState extends State<CartPage> {
                       ),
                     ),
                   ),
-                  const Icon(
-                    Icons.chevron_right,
-                    size: 23,
-                    color: primaryColor,
-                  ),
                   const SizedBox(width: 15),
                 ],
               ),
@@ -232,18 +229,15 @@ class _CartPageState extends State<CartPage> {
                     const SizedBox(width: 11),
 
                     Container(
-                      width: 70,
-                      height: 70,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(7),
-                      ),
-                      child: const Icon(
-                        Icons.image_outlined,
-                        color: primaryColor,
-                        size: 32,
-                      ),
+                    width: 70,
+                    height: 70,
+                    color: imagePlaceholderColor,
+                    child: const Icon(
+                      Icons.image_outlined,
+                      color: primaryColor,
+                      size: 32,
                     ),
+                  ),
 
                     const SizedBox(width: 11),
 
@@ -371,7 +365,7 @@ class _CartPageState extends State<CartPage> {
     );
   }
 
-  // Ringkasan mengikuti area y = 776, tinggi 47 px.
+  // Ringkasan
   Widget _buildSummary() {
     return Container(
       height: 47,
@@ -430,16 +424,15 @@ class _CartPageState extends State<CartPage> {
             height: 32,
             child: ElevatedButton(
               onPressed: selectedCount == 0
-                  ? null
-                  : () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Checkout.',
-                          ),
-                        ),
-                      );
-                    },
+                ? null
+                : () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const CheckoutPage(),
+                      ),
+                    );
+                  },
               style: ElevatedButton.styleFrom(
                 padding: EdgeInsets.zero,
                 backgroundColor: primaryColor,
