@@ -12,13 +12,56 @@ import 'package:bhumilestari_mobile/navigation/app_navigation_config.dart';
 import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
 import 'package:bhumilestari_mobile/navigation/app_router.dart';
 import 'package:bhumilestari_mobile/navigation/app_user_role.dart';
+<<<<<<< Updated upstream
 
 void main() {
   testWidgets('menampilkan halaman utama BhumiLestari', (
+=======
+import 'package:bhumilestari_mobile/user/screens/login.dart';
+import 'package:bhumilestari_mobile/user/user_session.dart';
+import 'package:bhumilestari_mobile/widgets/app_bottom_navigation.dart';
+
+class _RouteObserver extends NavigatorObserver {
+  final pushed = <String?>[];
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didPush(route, previousRoute);
+    pushed.add(route.settings.name);
+  }
+}
+
+Widget _navigationApp({
+  required AppUserRole role,
+  required String currentRoute,
+  required NavigatorObserver observer,
+  required Map<String, WidgetBuilder> routes,
+}) => MaterialApp(
+  navigatorObservers: [observer],
+  routes: routes,
+  home: Scaffold(
+    body: const Text('Halaman awal'),
+    bottomNavigationBar: AppBottomNavigationBar(
+      role: role,
+      currentRoute: currentRoute,
+    ),
+  ),
+);
+
+void main() {
+  setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
+    UserSession.user = null;
+  });
+  tearDown(() {
+    UserSession.user = null;
+  });
+  testWidgets('aplikasi dibuka langsung di halaman login', (
+>>>>>>> Stashed changes
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const MyApp());
 
+<<<<<<< Updated upstream
     expect(find.text('BhumiLestari'), findsOneWidget);
     expect(
       find.text(
@@ -26,6 +69,10 @@ void main() {
       ),
       findsOneWidget,
     );
+=======
+    expect(find.byType(LoginPage), findsOneWidget);
+    expect(find.text('Log In'), findsOneWidget);
+>>>>>>> Stashed changes
   });
 
   testWidgets('navigasi home membuka halaman produk', (
