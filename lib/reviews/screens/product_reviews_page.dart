@@ -211,21 +211,9 @@ class _ProductReviewsPageState extends State<ProductReviewsPage> {
                     physics: const AlwaysScrollableScrollPhysics(),
                     children: [
                       _productHeader(),
-                      const SizedBox(height: 8),
-                      AbsorbPointer(
-                        absorbing: _opening,
-                        child: ProductReviewSnippet(
-                          average: data.average,
-                          total: data.total,
-                          review: data.reviews.isEmpty
-                              ? null
-                              : data.reviews.first,
-                          onWriteReview: _writeReview,
-                          onViewAll: _viewAll,
-                        ),
-                      ),
                       const SizedBox(height: 6),
                       Container(
+                        key: const Key('review-store-header'),
                         color: ProductReviewSnippet.cream,
                         padding: const EdgeInsets.fromLTRB(27, 14, 20, 14),
                         child: Row(
@@ -274,6 +262,19 @@ class _ProductReviewsPageState extends State<ProductReviewsPage> {
                           ],
                         ),
                       ),
+                      const SizedBox(height: 8),
+                      AbsorbPointer(
+                        absorbing: _opening,
+                        child: ProductReviewSnippet(
+                          average: data.average,
+                          total: data.total,
+                          review: data.reviews.isEmpty
+                              ? null
+                              : data.reviews.first,
+                          onWriteReview: _writeReview,
+                          onViewAll: _viewAll,
+                        ),
+                      ),
                       const SizedBox(height: 24),
                     ],
                   ),
@@ -286,6 +287,7 @@ class _ProductReviewsPageState extends State<ProductReviewsPage> {
   Widget _productHeader() {
     final product = widget.product;
     return Container(
+      key: const Key('review-product-header'),
       color: ProductReviewSnippet.cream,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Row(
