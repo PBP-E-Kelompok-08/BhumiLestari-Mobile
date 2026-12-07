@@ -27,6 +27,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v6
 
+      - name: Test Bitrise release gate
+        run: python -m unittest discover -s tools/ci -p "test_*.py"
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -84,16 +87,18 @@ jobs:
         run: dart run build_runner build --delete-conflicting-outputs
 
       - name: Build release APK
-        run: >-
-          flutter build apk --release --no-pub --target lib/main.dart
-          --build-number=${{ github.run_number }}
-          --dart-define=API_BASE_URL=https://sultan-noor-bhumilestari.pws.cs.ui.ac.id/
+        run: |
+          BUILD_NUMBER="$(git show -s --format=%ct HEAD)"
+          flutter build apk --release --no-pub --target lib/main.dart \
+            --build-number="$BUILD_NUMBER" \
+            --dart-define=API_BASE_URL=https://sultan-noor-bhumilestari.pws.cs.ui.ac.id/
+          cp build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/Bhumi Lestari.apk"
 
       - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
           name: app-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/Bhumi Lestari.apk
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
