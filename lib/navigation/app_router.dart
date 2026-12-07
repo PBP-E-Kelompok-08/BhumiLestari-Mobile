@@ -76,7 +76,7 @@ abstract final class AppRouter {
       description: 'Analitik penjualan seller akan ditampilkan di sini.',
       icon: Icons.bar_chart_outlined,
     ),
-    AppRouteNames.chat: (_) => const BuyerChatListPage(),
+    AppRouteNames.chat: (_) => const ChatEntryPage(),
     AppRouteNames.profile: (_) => const FeaturePlaceholderPage(
       title: 'Profil Pengguna',
       description: 'Profil dan pengaturan akun akan ditampilkan di sini.',
