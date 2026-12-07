@@ -47,6 +47,47 @@ class ApiClient {
   Future<Object?> deleteJson(String path, {bool authenticated = true}) =>
       _send('DELETE', path, authenticated: authenticated);
 
+  Future<Object?> postMultipart(
+    String path, {
+    required Map<String, String> fields,
+    required List<http.MultipartFile> files,
+  }) async {
+    final token = await tokenStore.read();
+    if (token == null || token.isEmpty) {
+      throw const ApiException(
+        message: 'Sesi login tidak ditemukan. Silakan login kembali.',
+        statusCode: 401,
+      );
+    }
+    final request =
+        http.MultipartRequest(
+            'POST',
+            ApiConfig.buildUri(path, baseUrlOverride: baseUrl),
+          )
+          ..headers.addAll({
+            'Accept': 'application/json',
+            'Authorization': 'Token $token',
+          })
+          ..fields.addAll(fields)
+          ..files.addAll(files);
+    // MultipartRequest supplies its boundary; never set Content-Type manually.
+    try {
+      final response = await _client
+          .send(request)
+          .then(http.Response.fromStream)
+          .timeout(timeout);
+      return _handleResponse(response);
+    } on TimeoutException {
+      throw const ApiException(
+        message: 'Permintaan ke server melewati batas waktu.',
+      );
+    } on http.ClientException catch (error) {
+      throw ApiException(
+        message: 'Tidak dapat terhubung ke server: ${error.message}',
+      );
+    }
+  }
+
   Future<void> saveToken(String token) => tokenStore.write(token);
   Future<void> clearToken() => tokenStore.delete();
   Future<bool> hasToken() async =>

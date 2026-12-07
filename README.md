@@ -60,9 +60,9 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 | Operasi | Guest | Buyer | Seller | Admin |
 |---|---|---|---|---|
 | Create | - | - | `POST /api/v1/products/mine/` | - |
-| Read (daftar produk) | `GET /api/v1/products/` | `GET /api/v1/products/` | `GET /api/v1/products/mine/` | `GET /api/v1/products/admin/verification/` |
-| Read (detail per produk) | `GET /api/v1/products/<product_id>/` | `GET /api/v1/products/<product_id>/` | `GET /api/v1/products/mine/<product_id>/` | `GET /api/v1/products/admin/verification/<product_id>/` |
-| Update | - | - | `PATCH /api/v1/products/mine/<product_id>/` | `PATCH /api/v1/products/admin/verification/<product_id>/` |
+| Read (daftar produk) | `GET /api/v1/products/` | `GET /api/v1/products/` | `GET /api/v1/products/mine/` | `GET /api/v1/products/verifikasi/` |
+| Read (detail per produk) | `GET /api/v1/products/<product_id>/` | `GET /api/v1/products/<product_id>/` | `GET /api/v1/products/mine/<product_id>/` | - |
+| Update | - | - | `POST /api/v1/products/mine/<product_id>/` | `POST` / `PATCH /api/v1/products/<product_id>/tinjau/` |
 | Delete | - | - | `DELETE /api/v1/products/mine/<product_id>/` | - |
 
 ### Endpoint DRF Modul Ulasan Toko - Sultan Noor Dafiq
@@ -73,7 +73,7 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 | Read (ulasan sendiri) | - | `GET /api/v1/reviews/saya/` | - | - |
 | Update | - | `PATCH /api/v1/reviews/<review_id>/` | `PATCH /api/v1/reviews/<review_id>/balasan/` | `PATCH /api/v1/reviews/laporan/<report_id>/` |
 | Delete | - | `DELETE /api/v1/reviews/<review_id>/` | `DELETE /api/v1/reviews/<review_id>/balasan/` | - |
-| Report | - | `POST /api/v1/reviews/<review_id>/laporan/` | `POST /api/v1/reviews/<review_id>/laporan/` | `GET /api/v1/reviews/laporan/` |
+| Report | - | - | `POST /api/v1/reviews/<review_id>/laporan/` (pemilik toko) | `GET /api/v1/reviews/laporan/` |
 
 ### Endpoint DRF Modul Keranjang & Checkout - Athifah Mufidah
 | Operasi | Guest | Buyer | Seller | Admin |

@@ -83,8 +83,8 @@ abstract final class AppNavigationConfig {
           _profile,
         ],
         AppUserRole.seller => const [
-          _home,
           _products,
+          _home,
           _orders,
           _salesReport,
           _chat,

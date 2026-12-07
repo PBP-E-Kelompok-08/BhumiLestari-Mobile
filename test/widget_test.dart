@@ -5,6 +5,8 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bhumilestari_mobile/main.dart';
@@ -12,11 +14,6 @@ import 'package:bhumilestari_mobile/navigation/app_navigation_config.dart';
 import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
 import 'package:bhumilestari_mobile/navigation/app_router.dart';
 import 'package:bhumilestari_mobile/navigation/app_user_role.dart';
-<<<<<<< Updated upstream
-
-void main() {
-  testWidgets('menampilkan halaman utama BhumiLestari', (
-=======
 import 'package:bhumilestari_mobile/user/screens/login.dart';
 import 'package:bhumilestari_mobile/user/user_session.dart';
 import 'package:bhumilestari_mobile/widgets/app_bottom_navigation.dart';
@@ -56,49 +53,63 @@ void main() {
     UserSession.user = null;
   });
   testWidgets('aplikasi dibuka langsung di halaman login', (
->>>>>>> Stashed changes
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const MyApp());
 
-<<<<<<< Updated upstream
-    expect(find.text('BhumiLestari'), findsOneWidget);
-    expect(
-      find.text(
-        'Salam hangat dari Tim BhumiLestari - Sedang dalam pengembangan',
-      ),
-      findsOneWidget,
-    );
-=======
     expect(find.byType(LoginPage), findsOneWidget);
     expect(find.text('Log In'), findsOneWidget);
->>>>>>> Stashed changes
   });
 
-  testWidgets('navigasi home membuka halaman produk', (
+  testWidgets('tab Produk membuka route katalog dari navigasi buyer', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const MyApp());
+    final observer = _RouteObserver();
+    await tester.pumpWidget(
+      _navigationApp(
+        role: AppUserRole.buyer,
+        currentRoute: AppRouteNames.orders,
+        observer: observer,
+        // Isolate navigation from the catalog's asynchronous API request.
+        routes: {
+          AppRouteNames.products: (_) =>
+              const Scaffold(body: Text('Katalog tujuan')),
+        },
+      ),
+    );
 
     await tester.tap(find.text('Produk'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Halaman Produk - Sedang pengembangan'), findsOneWidget);
+    expect(observer.pushed.last, AppRouteNames.products);
+    expect(find.text('Katalog tujuan'), findsOneWidget);
+    expect(find.text('Halaman awal'), findsNothing);
   });
 
-  testWidgets('navigasi home membuka placeholder pesanan', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(const MyApp());
-
-    await tester.tap(find.text('Pesanan'));
-    await tester.pumpAndSettle();
-
-    expect(
-      find.text('Riwayat dan status pesanan akan ditampilkan di sini.'),
-      findsOneWidget,
-    );
-  });
+  for (final entry in [
+    (AppUserRole.buyer, 'Riwayat Beli'),
+    (AppUserRole.seller, 'Pesanan'),
+  ]) {
+    testWidgets('${entry.$2} membuka route pesanan untuk ${entry.$1.name}', (
+      tester,
+    ) async {
+      final observer = _RouteObserver();
+      await tester.pumpWidget(
+        _navigationApp(
+          role: entry.$1,
+          currentRoute: AppRouteNames.products,
+          observer: observer,
+          routes: {
+            AppRouteNames.orders: AppRouter.routes[AppRouteNames.orders]!,
+          },
+        ),
+      );
+      await tester.tap(find.text(entry.$2));
+      await tester.pumpAndSettle();
+      expect(observer.pushed.last, AppRouteNames.orders);
+      expect(find.text('Halaman awal'), findsNothing);
+    });
+  }
 
   test('router mendaftarkan route utama aplikasi', () {
     expect(
