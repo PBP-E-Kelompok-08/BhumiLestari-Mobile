@@ -6,6 +6,7 @@ import 'package:bhumilestari_mobile/theme/app_color.dart';
 import '../review.dart';
 import '../review_service.dart';
 import '../widgets/review_card.dart';
+import '../widgets/review_store_header.dart';
 import 'review_form_page.dart';
 import '../widgets/review_text_action_dialog.dart';
 
@@ -20,6 +21,7 @@ class StoreReviewsPage extends StatefulWidget {
     super.key,
     required this.storeId,
     this.productId,
+    this.productImageUrl,
     this.service,
     this.onReviewChanged,
     this.managedStoreId,
@@ -29,6 +31,7 @@ class StoreReviewsPage extends StatefulWidget {
 
   final int storeId;
   final String? productId;
+  final String? productImageUrl;
   final ReviewService? service;
   final void Function(int id, StoreReview? review)? onReviewChanged;
   final int? managedStoreId;
@@ -172,6 +175,9 @@ class _StoreReviewsPageState extends State<StoreReviewsPage> {
             productId: review.productId ?? '',
             storeName: _data?.storeName ?? '',
             productName: review.productName,
+            productImageUrl: review.productId == widget.productId
+                ? widget.productImageUrl
+                : null,
           ),
           initialReview: review,
           service: _service,
@@ -394,48 +400,11 @@ class _StoreReviewsPageState extends State<StoreReviewsPage> {
                       parent: ClampingScrollPhysics(),
                     ),
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: ReviewColors.canvas,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: const Icon(
-                              Icons.storefront_outlined,
-                              color: ReviewColors.green,
-                              size: 22,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  data.storeName,
-                                  style: const TextStyle(
-                                    fontFamily: 'ReviewPrompt',
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w500,
-                                    color: ReviewColors.green,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  widget.productId == null
-                                      ? 'Pengalaman para pembeli'
-                                      : 'Ulasan pembeli untuk produk ini',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Color(0xFF66756C),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                      ReviewStoreHeader(
+                        storeName: data.storeName,
+                        description: widget.productId == null
+                            ? 'Pengalaman para pembeli'
+                            : 'Ulasan pembeli untuk produk ini',
                       ),
                       const SizedBox(height: 20),
                       _summary(data),

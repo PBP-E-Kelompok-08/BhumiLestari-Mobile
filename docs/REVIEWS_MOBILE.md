@@ -230,3 +230,18 @@ diberikan backend sesuai izin akun. Ini belum mencakup zoom foto katalog produk.
 Tes `review_photo_viewer_test.dart` memakai PNG lokal melalui respons HTTP
 terkontrol untuk memeriksa foto terkunci, pilihan thumbnail, pinch/double-tap,
 navigasi foto, penutupan, dan coba ulang.
+
+
+## Identitas produk dan toko pada form ulasan
+
+Halaman ulasan produk dan form tulis ulasan memakai foto dari `Produk.imageUrl`
+yang sama dengan katalog. `ReviewFormArguments.productImageUrl` bersifat opsional;
+URL relatif diselesaikan terhadap base URL API. Foto ditampilkan utuh dengan
+`BoxFit.contain`, sementara foto kosong/gagal memakai ikon pengganti.
+Saat membuka daftar dari produk lalu mengedit ulasannya, konteks foto produk
+ikut diteruskan. Daftar seluruh toko tanpa konteks foto tetap memakai fallback.
+
+Profil toko pada ringkasan produk dan daftar memakai `ReviewStoreHeader` yang
+sama: ikon toko 44 px, nama Prompt 15 px, dan keterangan 12 px. Nama serta
+keterangan dapat membungkus di layar sempit dan saat ukuran teks diperbesar.
+Rating seluruh toko dan jumlah hasil produk tetap dibedakan.
