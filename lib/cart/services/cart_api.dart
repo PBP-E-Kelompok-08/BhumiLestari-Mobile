@@ -7,10 +7,7 @@ class CartApi {
 
   // 1. Ambil isi keranjang (GET /api/v1/checkout/cart/)
   Future<Map<String, dynamic>> getCart() async {
-    final response = await _api.getJson(
-      ApiEndpoints.cart,
-      authenticated: true,
-    );
+    final response = await _api.getJson(ApiEndpoints.cart, authenticated: true);
     return response is Map<String, dynamic> ? response : {};
   }
 
@@ -22,14 +19,14 @@ class CartApi {
   }) async {
     await _api.postJson(
       ApiEndpoints.cartItems,
-        body: {
-          'product_id': productId,
-          'quantity': quantity,
-          'variation': variation,
-        },
-        authenticated: true,
-            );
-          }
+      body: {
+        'product_id': productId,
+        'quantity': quantity,
+        'variation': variation,
+      },
+      authenticated: true,
+    );
+  }
 
   // 3. Ubah kuantitas item (PATCH /api/v1/checkout/cart/items/<item_id>/)
   Future<void> updateQuantity({
@@ -43,17 +40,11 @@ class CartApi {
     );
   }
 
-  // 4. Ubah status centang item (PATCH /api/v1/checkout/cart/selection/)
-  Future<void> updateSelection({
-    required List<int> itemIds,
-    required bool isSelected,
-  }) async {
+  // 4. Simpan item yang dicentang (PATCH /api/v1/checkout/cart/selection/)
+  Future<void> updateSelection(List<int> selectedIds) async {
     await _api.patchJson(
       ApiEndpoints.cartSelection,
-      body: {
-        'item_ids': itemIds,
-        'is_selected': isSelected,
-      },
+      body: {'selected_ids': selectedIds},
       authenticated: true,
     );
   }
@@ -73,7 +64,9 @@ class CartApi {
   }
 
   // 7. Buat pesanan baru dari form checkout (POST /api/v1/checkout/orders/)
-  Future<Map<String, dynamic>> createOrder(Map<String, dynamic> orderData) async {
+  Future<Map<String, dynamic>> createOrder(
+    Map<String, dynamic> orderData,
+  ) async {
     final response = await _api.postJson(
       ApiEndpoints.orders,
       body: orderData,
