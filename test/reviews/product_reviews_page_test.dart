@@ -11,6 +11,8 @@ import 'package:bhumilestari_mobile/reviews/screens/product_reviews_page.dart';
 import 'package:bhumilestari_mobile/reviews/screens/review_form_page.dart';
 import 'package:bhumilestari_mobile/reviews/screens/store_reviews_page.dart';
 import 'package:bhumilestari_mobile/reviews/widgets/product_review_snippet.dart';
+import 'package:bhumilestari_mobile/reviews/widgets/review_product_thumbnail.dart';
+import 'package:bhumilestari_mobile/reviews/widgets/review_store_header.dart';
 import 'package:bhumilestari_mobile/services/api_client.dart';
 import 'package:bhumilestari_mobile/services/auth_token_store.dart';
 
@@ -104,6 +106,90 @@ Future<void> fonts() async {
 }
 
 void main() {
+  testWidgets('catalogue photo reaches create and edit forms', (tester) async {
+    size(tester);
+    const picturedProduct = Produk(
+      id: 'real-product-uuid',
+      name: 'Tas Hijau',
+      description: '',
+      imageUrl: '/media/products/catalogue.png',
+      seller: ProdukSeller(id: 42, storeName: 'Toko Hijau'),
+    );
+    final ownPage = page();
+    (ownPage['ulasan'] as List).first['bisa_diedit'] = true;
+    final api = service((_) async => response(ownPage), token: 'buyer-token');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProductReviewsPage(product: picturedProduct, service: api),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('write-review')));
+    await tester.pumpAndSettle();
+    final form = tester.widget<ReviewFormPage>(find.byType(ReviewFormPage));
+    expect(form.arguments.productImageUrl, picturedProduct.imageUrl);
+    final photo = tester.widget<ReviewProductThumbnail>(
+      find.descendant(
+        of: find.byType(ReviewFormPage),
+        matching: find.byType(ReviewProductThumbnail),
+      ),
+    );
+    expect(photo.imageUrl, picturedProduct.imageUrl);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('view-all-reviews')));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<StoreReviewsPage>(find.byType(StoreReviewsPage))
+          .productImageUrl,
+      picturedProduct.imageUrl,
+    );
+    final menu = find.byKey(const Key('review-actions-7'));
+    await tester.ensureVisible(menu);
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit ulasan'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<ReviewFormPage>(find.byType(ReviewFormPage))
+          .arguments
+          .productImageUrl,
+      picturedProduct.imageUrl,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('store identity wraps long names on a narrow screen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(1.4)),
+          child: const Scaffold(
+            body: Padding(
+              padding: EdgeInsets.all(20),
+              child: ReviewStoreHeader(
+                storeName: 'Toko Berrilium Produk Ramah Lingkungan Nusantara',
+                description: 'Rating toko 5.0 / 5 · 120 ulasan',
+                detail: '12 ulasan untuk produk ini',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('12 ulasan untuk produk ini'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'live overview reuses Figma snippet and keeps store summary distinct from product count',
     (tester) async {

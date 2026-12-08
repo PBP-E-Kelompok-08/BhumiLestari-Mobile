@@ -8,6 +8,8 @@ import 'package:bhumilestari_mobile/services/api_exception.dart';
 import '../review.dart';
 import '../review_service.dart';
 import '../widgets/product_review_snippet.dart';
+import '../widgets/review_product_thumbnail.dart';
+import '../widgets/review_store_header.dart';
 import 'review_form_page.dart';
 import 'store_reviews_page.dart';
 
@@ -77,6 +79,7 @@ class _ProductReviewsPageState extends State<ProductReviewsPage> {
           builder: (_) => StoreReviewsPage(
             storeId: widget.product.seller!.id,
             productId: widget.product.id!.trim(),
+            productImageUrl: widget.product.imageUrl,
             service: widget.service,
           ),
         ),
@@ -129,6 +132,7 @@ class _ProductReviewsPageState extends State<ProductReviewsPage> {
               productId: product.id!.trim(),
               storeName: _data!.storeName,
               productName: product.name,
+              productImageUrl: product.imageUrl,
             ),
             service: _service,
           ),
@@ -215,51 +219,15 @@ class _ProductReviewsPageState extends State<ProductReviewsPage> {
                       Container(
                         key: const Key('review-store-header'),
                         color: ProductReviewSnippet.cream,
-                        padding: const EdgeInsets.fromLTRB(27, 14, 20, 14),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const CircleAvatar(
-                              radius: 12.5,
-                              backgroundColor: Color(0xFFD4D4DA),
-                              child: Icon(
-                                Icons.storefront_outlined,
-                                size: 16,
-                                color: AppColors.forestGreen,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    data.storeName,
-                                    style: const TextStyle(
-                                      fontFamily: 'ReviewBakbak',
-                                      fontSize: 12,
-                                      color: AppColors.forestGreen,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    'Rating seluruh toko · ${data.total} ulasan',
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      color: ProductReviewSnippet.muted,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${data.count} ulasan untuk produk ini',
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      color: ProductReviewSnippet.muted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 16,
+                        ),
+                        child: ReviewStoreHeader(
+                          storeName: data.storeName,
+                          description:
+                              'Rating toko ${data.average.toStringAsFixed(1)} / 5 · ${data.total} ulasan',
+                          detail: '${data.count} ulasan untuk produk ini',
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -292,30 +260,9 @@ class _ProductReviewsPageState extends State<ProductReviewsPage> {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Row(
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: AppColors.background,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: product.imageUrl.isEmpty
-                ? const Icon(
-                    Icons.shopping_bag_outlined,
-                    color: AppColors.forestGreen,
-                  )
-                : Image.network(
-                    product.imageUrl.startsWith('/')
-                        ? Uri.parse(_service.client.baseUrl).origin +
-                              product.imageUrl
-                        : product.imageUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => const Icon(
-                      Icons.image_not_supported_outlined,
-                      color: AppColors.forestGreen,
-                    ),
-                  ),
+          ReviewProductThumbnail(
+            imageUrl: product.imageUrl,
+            baseUrl: _service.client.baseUrl,
           ),
           const SizedBox(width: 12),
           Expanded(
