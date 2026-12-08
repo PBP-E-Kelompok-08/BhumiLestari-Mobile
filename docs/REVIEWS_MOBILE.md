@@ -1,5 +1,8 @@
 # Reviews mobile — fondasi sementara
 
+Matriks izin guest/buyer/seller/admin dan cara menjalankan pengujian Flutter
+serta backend terisolasi tersedia di [REVIEWS_ROLE_TESTS.md](REVIEWS_ROLE_TESTS.md).
+
 ## Pratinjau Figma lokal
 
 `flutter run --no-pub -d web-server --web-port 8087 -t lib/main_reviews_preview.dart`
