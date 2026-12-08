@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
 import 'package:bhumilestari_mobile/navigation/app_user_role.dart';
 import 'package:bhumilestari_mobile/widgets/app_bottom_navigation.dart';
+import 'package:bhumilestari_mobile/cart/services/cart_api.dart';
 
 const Color bgColor = Color(0xFFE9F3CF);
 const Color primaryColor = Color(0xFF4D665D);
@@ -14,20 +15,46 @@ const Color imagePlaceholderColor = Color(0xFFF1F1F1);
 
 class CartItem {
   CartItem({
+    required this.id,
     required this.storeName,
     required this.name,
     required this.variation,
     required this.price,
+    this.imageUrl,
     this.quantity = 1,
     this.isSelected = true,
   });
 
+  final int id;
   final String storeName;
   final String name;
   final String variation;
   final int price;
+  final String? imageUrl;
   int quantity;
   bool isSelected;
+
+  factory CartItem.fromJson(Map<String, dynamic> json) {
+    final product = json['product'] is Map<String, dynamic>
+        ? json['product'] as Map<String, dynamic>
+        : <String, dynamic>{};
+
+    return CartItem(
+      id: json['id'] ?? 0,
+      storeName: json['store_name'] ??
+          product['store_name'] ??
+          product['seller_name'] ??
+          'Toko BhumiLestari',
+      name: json['product_name'] ?? product['name'] ?? 'Produk',
+      variation: json['variation'] != null && json['variation'].toString().isNotEmpty
+          ? 'Variations: ${json['variation']}'
+          : 'Variations: Standar',
+      price: (num.tryParse('${json['price'] ?? product['price'] ?? 0}') ?? 0).round(),
+      imageUrl: json['image_url'] ?? product['image_url'] ?? product['image'],
+      quantity: json['quantity'] ?? 1,
+      isSelected: json['is_selected'] ?? true,
+    );
+  }
 }
 
 class CartPage extends StatefulWidget {
@@ -38,21 +65,45 @@ class CartPage extends StatefulWidget {
 }
 
 class _CartPageState extends State<CartPage> {
-  // Dummy data
-  final List<CartItem> items = [
-    CartItem(
-      storeName: 'Nama Toko',
-      name: 'Toples Kaca Bamboo Series',
-      variation: 'Variations: Standar',
-      price: 18000,
-    ),
-    CartItem(
-      storeName: 'Nama Toko',
-      name: 'Tote Bag Plain Series',
-      variation: 'Variations: Standar',
-      price: 27000,
-    ),
-  ];
+  final CartApi _cartApi = CartApi();
+  List<CartItem> items = [];
+  bool _isLoading = true;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCart();
+  }
+
+  Future<void> _loadCart() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final response = await _cartApi.getCart();
+      final rawList = response['items'] ??
+          response['cart_items'] ??
+          response['results'] ??
+          [];
+
+      if (!mounted) return;
+      setState(() {
+        items = (rawList as List)
+            .map((e) => CartItem.fromJson(e as Map<String, dynamic>))
+            .toList();
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = _cartApi.errorMessage(e);
+        _isLoading = false;
+      });
+    }
+  }
 
   int get total => items
       .where((item) => item.isSelected)
@@ -72,26 +123,62 @@ class _CartPageState extends State<CartPage> {
     return 'Rp. $formatted';
   }
 
-  void toggleAll(bool? value) {
+  Future<void> toggleAll(bool? value) async {
+    final newValue = value ?? false;
+    final allIds = items.map((e) => e.id).toList();
+
     setState(() {
       for (final item in items) {
-        item.isSelected = value ?? false;
+        item.isSelected = newValue;
       }
     });
-  }
 
-  void toggleItem(CartItem item, bool? value) {
-    setState(() {
-      item.isSelected = value ?? false;
-    });
-  }
-
-  void changeQuantity(CartItem item, int amount) {
-    setState(() {
-      if (item.quantity + amount >= 1) {
-        item.quantity += amount;
+    try {
+      if (allIds.isNotEmpty) {
+        await _cartApi.updateSelection(itemIds: allIds, isSelected: newValue);
       }
+    } catch (e) {
+      _showError(_cartApi.errorMessage(e));
+      _loadCart();
+    }
+  }
+
+  Future<void> toggleItem(CartItem item, bool? value) async {
+    final newValue = value ?? false;
+    setState(() {
+      item.isSelected = newValue;
     });
+
+    try {
+      await _cartApi.updateSelection(itemIds: [item.id], isSelected: newValue);
+    } catch (e) {
+      _showError(_cartApi.errorMessage(e));
+      _loadCart();
+    }
+  }
+
+  Future<void> changeQuantity(CartItem item, int amount) async {
+    final newQty = item.quantity + amount;
+    if (newQty < 1) return;
+
+    final oldQty = item.quantity;
+    setState(() {
+      item.quantity = newQty;
+    });
+
+    try {
+      await _cartApi.updateQuantity(itemId: item.id, quantity: newQty);
+    } catch (e) {
+      setState(() => item.quantity = oldQty);
+      _showError(_cartApi.errorMessage(e));
+    }
+  }
+
+  void _showError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   @override
@@ -105,15 +192,53 @@ class _CartPageState extends State<CartPage> {
             _buildHeader(),
 
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.only(top: 5, bottom: 8),
-                children: [
-                  for (final item in items) ...[
-                    _buildCartCard(item),
-                    const SizedBox(height: 4),
-                  ],
-                ],
-              ),
+              child: _isLoading
+                  ? const Center(
+                      child: CircularProgressIndicator(color: primaryColor),
+                    )
+                  : _errorMessage != null
+                      ? Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                _errorMessage!,
+                                textAlign: TextAlign.center,
+                                style: GoogleFonts.prompt(fontSize: 13),
+                              ),
+                              const SizedBox(height: 8),
+                              ElevatedButton(
+                                onPressed: _loadCart,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: primaryColor,
+                                ),
+                                child: const Text(
+                                  'Coba Lagi',
+                                  style: TextStyle(color: Colors.white),
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      : items.isEmpty
+                          ? Center(
+                              child: Text(
+                                'Keranjang belanja masih kosong.',
+                                style: GoogleFonts.prompt(fontSize: 14),
+                              ),
+                            )
+                          : RefreshIndicator(
+                              onRefresh: _loadCart,
+                              child: ListView(
+                                padding: const EdgeInsets.only(top: 5, bottom: 8),
+                                children: [
+                                  for (final item in items) ...[
+                                    _buildCartCard(item),
+                                    const SizedBox(height: 4),
+                                  ],
+                                ],
+                              ),
+                            ),
             ),
 
             _buildSummary(),
