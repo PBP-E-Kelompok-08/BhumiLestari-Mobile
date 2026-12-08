@@ -22,14 +22,14 @@ class CartApi {
   }) async {
     await _api.postJson(
       ApiEndpoints.cartItems,
-      body: {
-        'product_id': productId,
-        'quantity': quantity,
-        if (variation != null) 'variation': variation,
-      },
-      authenticated: true,
-    );
-  }
+        body: {
+          'product_id': productId,
+          'quantity': quantity,
+          'variation': variation,
+        },
+        authenticated: true,
+            );
+          }
 
   // 3. Ubah kuantitas item (PATCH /api/v1/checkout/cart/items/<item_id>/)
   Future<void> updateQuantity({
