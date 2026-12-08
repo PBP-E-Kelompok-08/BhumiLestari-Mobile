@@ -164,7 +164,7 @@ class _CartPageState extends State<CartPage> {
     return Center(
       child: Container(
         width: double.infinity,
-        height: 154,
+        height: 140,
         decoration: BoxDecoration(
           color: creamColor,
           borderRadius: BorderRadius.circular(10),
@@ -172,7 +172,7 @@ class _CartPageState extends State<CartPage> {
         child: Column(
           children: [
             SizedBox(
-              height: 46,
+              height: 40,
               child: Row(
                 children: [
                   const SizedBox(width: 9),
@@ -182,12 +182,6 @@ class _CartPageState extends State<CartPage> {
                     selectedColor: brownColor,
                   ),
                   const SizedBox(width: 7),
-                  const Icon(
-                    Icons.storefront_outlined,
-                    size: 19,
-                    color: primaryColor,
-                  ),
-                  const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       item.storeName,
@@ -265,9 +259,10 @@ class _CartPageState extends State<CartPage> {
                             ),
                           ),
 
-                          const Spacer(),
+                          const SizedBox(height: 12),
 
                           Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               Expanded(
                                 child: Text(

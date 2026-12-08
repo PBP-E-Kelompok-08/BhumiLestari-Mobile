@@ -49,10 +49,26 @@ class CheckoutPage extends StatefulWidget {
   State<CheckoutPage> createState() => _CheckoutPageState();
 }
 
+class PaymentOption {
+  final String name;
+  final String value;
+
+  PaymentOption({required this.name, required this.value});
+}
+
 class _CheckoutPageState extends State<CheckoutPage> {
   // Dummy data
-  final String recipientName = 'Nama penerima';
-  final String address = 'Alamat pengiriman';
+  String recipientName = 'Nama penerima';
+  String phoneNumber = '';
+  String address = 'Alamat pengiriman';
+  int selectedPayment = 0;
+
+  final List<PaymentOption> paymentOptions = [
+    PaymentOption(name: 'E-Wallet', value: 'ewallet'),
+    PaymentOption(name: 'QRIS', value: 'qris'),
+    PaymentOption(name: 'Transfer Bank', value: 'transfer'),
+    PaymentOption(name: 'Cash On Delivery', value: 'cod'),
+  ];
 
   final List<CheckoutItem> items = const [
     CheckoutItem(
@@ -100,8 +116,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
   int selectedShipping = 0;
 
-  int get totalItems =>
-      items.fold(0, (sum, item) => sum + item.quantity);
+  int get totalItems => items.fold(0, (sum, item) => sum + item.quantity);
 
   int get subtotal =>
       items.fold(0, (sum, item) => sum + item.price * item.quantity);
@@ -138,6 +153,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     const SizedBox(height: 4),
                   ],
                   _buildShippingSection(),
+                  const SizedBox(height: 4),
+                  _buildPaymentSection(),
                 ],
               ),
             ),
@@ -147,7 +164,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
       ),
       bottomNavigationBar: const AppBottomNavigationBar(
         role: AppUserRole.buyer,
-        // Ganti kalau sudah ada route khusus checkout
         currentRoute: AppRouteNames.cart,
       ),
     );
@@ -187,57 +203,266 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
   // Alamat Pengiriman
   Widget _buildAddressSection() {
-    return Container(
-      height: 69,
-      width: double.infinity,
-      color: Colors.white,
-      padding: const EdgeInsets.only(left: 17, right: 14),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'Alamat Pengiriman',
-                  style: GoogleFonts.bakbakOne(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                    height: 20 / 14,
-                    color: Colors.black,
+    final phoneText =
+        phoneNumber.isNotEmpty && phoneNumber != 'Nomor telepon'
+            ? ' ($phoneNumber)'
+            : '';
+
+    return InkWell(
+      onTap: showEditAddressSheet,
+      child: Container(
+        width: double.infinity,
+        color: Colors.white,
+        padding: const EdgeInsets.symmetric(
+          horizontal: 17,
+          vertical: 6,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Alamat Pengiriman',
+                    style: GoogleFonts.bakbakOne(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
+                      height: 20 / 14,
+                      color: Colors.black,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  recipientName,
-                  style: GoogleFonts.prompt(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    height: 1.5,
-                    color: Colors.black,
+                  const SizedBox(height: 3),
+                  RichText(
+                    text: TextSpan(
+                      style: GoogleFonts.prompt(
+                        fontSize: 12,
+                        color: const Color(0xFF4A4A4A),
+                      ),
+                      children: [
+                        const TextSpan(
+                          text: 'Penerima : ',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        TextSpan(
+                          text: recipientName,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                        TextSpan(
+                          text: phoneText,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                Text(
-                  address,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w400,
-                    height: 16 / 12,
-                    color: Colors.black,
+                  const SizedBox(height: 1),
+                  Text(
+                    address,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.prompt(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w400,
+                      height: 1.4,
+                      color: const Color(0xFF4A4A4A),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
+            const Icon(
+              Icons.edit_outlined,
+              size: 18,
+              color: primaryColor,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // form recipient address
+  void showEditAddressSheet() {
+    final nameCtrl = TextEditingController(
+      text: recipientName == 'Nama penerima' ? '' : recipientName,
+    );
+    final phoneCtrl = TextEditingController(
+      text: phoneNumber == 'Nomor telepon' ? '' : phoneNumber,
+    );
+    final addressCtrl = TextEditingController(
+      text: address == 'Alamat pengiriman' ? '' : address,
+    );
+    String? errorMessage;
+
+    Widget buildField(
+      String label,
+      TextEditingController ctrl, {
+      int maxLines = 1,
+      TextInputType? keyboardType,
+    }) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: GoogleFonts.prompt(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: const Color(0xFF4A4A4A),
+              ),
+            ),
+            const SizedBox(height: 4),
+            TextField(
+              controller: ctrl,
+              maxLines: maxLines,
+              keyboardType: keyboardType,
+              style: GoogleFonts.prompt(
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+                color: Colors.black,
+              ),
+              decoration: InputDecoration(
+                isDense: true,
+                filled: true,
+                fillColor: Colors.white,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(
+                    color: primaryColor,
+                    width: 1.5,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: creamColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (context) => StatefulBuilder(
+        builder: (context, setModalState) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            18,
+            16,
+            18,
+            MediaQuery.of(context).viewInsets.bottom + 16,
           ),
-          const Icon(
-            Icons.chevron_right,
-            size: 24,
-            color: Color(0xFF404040),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Alamat Pengiriman',
+                style: GoogleFonts.prompt(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: primaryColor,
+                ),
+              ),
+              const SizedBox(height: 10),
+              buildField('Nama penerima', nameCtrl),
+              buildField(
+                'Nomor telepon',
+                phoneCtrl,
+                keyboardType: TextInputType.phone,
+              ),
+              buildField('Alamat lengkap', addressCtrl, maxLines: 2),
+              if (errorMessage != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    errorMessage!,
+                    style: GoogleFonts.prompt(
+                      fontSize: 12,
+                      color: const Color(0xFFA93226),
+                    ),
+                  ),
+                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  OutlinedButton(
+                    onPressed: () => Navigator.pop(context),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(76, 32),
+                      backgroundColor: Colors.white,
+                      side: const BorderSide(color: Color(0xFFC94A4A)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: Text(
+                      'Batal',
+                      style: GoogleFonts.prompt(
+                        fontSize: 12,
+                        color: const Color(0xFFC94A4A),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton(
+                    onPressed: () {
+                      final name = nameCtrl.text.trim();
+                      final phone = phoneCtrl.text.trim();
+                      final addr = addressCtrl.text.trim();
+
+                      if (name.isEmpty || phone.isEmpty || addr.isEmpty) {
+                        setModalState(() {
+                          errorMessage = 'Semua kolom wajib diisi.';
+                        });
+                        return;
+                      }
+
+                      setState(() {
+                        recipientName = name;
+                        phoneNumber = phone;
+                        address = addr;
+                      });
+                      Navigator.pop(context);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(80, 32),
+                      backgroundColor: primaryColor,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: Text(
+                      'Simpan',
+                      style: GoogleFonts.prompt(
+                        fontSize: 12,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -274,10 +499,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(
-                left: 21,
-                right: 20,
-              ),
+              padding: const EdgeInsets.only(left: 21, right: 20),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -330,7 +552,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                                   color: const Color(0xFF030303),
                                 ),
                               ),
-                            ),  
+                            ),
                             Text(
                               'x${item.quantity}',
                               style: GoogleFonts.prompt(
@@ -412,8 +634,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     option.name,
                     style: GoogleFonts.notoSansKannada(
                       fontSize: 12,
-                      fontWeight:
-                          isSelected ? FontWeight.w500 : FontWeight.w400,
+                      fontWeight: isSelected
+                          ? FontWeight.w500
+                          : FontWeight.w400,
                       height: 1.2,
                       color: textColor,
                     ),
@@ -445,12 +668,78 @@ class _CheckoutPageState extends State<CheckoutPage> {
     );
   }
 
+  // Opsi pembayaran
+  Widget _buildPaymentSection() {
+    return Container(
+      width: double.infinity,
+      color: Colors.white,
+      padding: const EdgeInsets.only(left: 17, right: 14, top: 6, bottom: 1),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Metode Pembayaran',
+            style: GoogleFonts.bakbakOne(
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              height: 20 / 14,
+              color: Colors.black,
+            ),
+          ),
+          const SizedBox(height: 10),
+          for (int i = 0; i < paymentOptions.length; i++) ...[
+            _buildPaymentCard(i),
+            const SizedBox(height: 7),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPaymentCard(int index) {
+    final option = paymentOptions[index];
+    final isSelected = index == selectedPayment;
+    final textColor = isSelected ? Colors.white : Colors.black;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(6),
+      onTap: () => setState(() => selectedPayment = index),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: isSelected ? shippingSelectedColor : shippingCardColor,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                option.name,
+                style: GoogleFonts.notoSansKannada(
+                  fontSize: 12,
+                  fontWeight: isSelected ? FontWeight.w500 : FontWeight.w400,
+                  height: 1.2,
+                  color: textColor,
+                ),
+              ),
+            ),
+            Icon(
+              isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
+              size: 20,
+              color: textColor,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   // Ringkasan belanja
   Widget _buildSummary() {
     return Container(
       width: double.infinity,
       color: creamColor,
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
       child: Row(
         children: [
           Expanded(
@@ -494,12 +783,29 @@ class _CheckoutPageState extends State<CheckoutPage> {
             height: 32,
             child: ElevatedButton(
               onPressed: () {
+                if (address.trim().isEmpty ||
+                    address == 'Alamat pengiriman' ||
+                    recipientName.trim().isEmpty ||
+                    recipientName == 'Nama penerima' ||
+                    phoneNumber.trim().isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Alamat belum lengkap.',
+                      ),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                  return;
+                }
+
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text('Pesanan akan dihubungkan ke API.'),
                   ),
                 );
               },
+
               style: ElevatedButton.styleFrom(
                 padding: EdgeInsets.zero,
                 backgroundColor: primaryColor,
