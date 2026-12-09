@@ -673,7 +673,7 @@ class _StoreReviewsPageState extends State<StoreReviewsPage> {
                       children: [
                         TextSpan(text: data.average.toStringAsFixed(1)),
                         const TextSpan(
-                          text: ' / 5',
+                          text: ' / 5.0',
                           style: TextStyle(fontSize: 14),
                         ),
                       ],

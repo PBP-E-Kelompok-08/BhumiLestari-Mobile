@@ -1,3 +1,4 @@
+import 'package:bhumilestari_mobile/chat/widgets/channel_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:bhumilestari_mobile/chat/models/broadcast_channel.dart';
 import 'package:bhumilestari_mobile/chat/services/chat_service.dart';
@@ -125,6 +126,7 @@ class _SellerChannelRoomPageState extends State<SellerChannelRoomPage> {
     return Scaffold(
       backgroundColor: ChatPalette.canvas,
       appBar: ChatRoomAppBar(
+        avatarUrl: channelLogo(channel),
         title: title,
         subtitle: '$followers followers',
         actions: [
@@ -138,10 +140,7 @@ class _SellerChannelRoomPageState extends State<SellerChannelRoomPage> {
               if (value == 'refresh') _loadMessages();
             },
             itemBuilder: (context) => const [
-              PopupMenuItem(
-                value: 'refresh',
-                child: Text('Muat Ulang'),
-              ),
+              PopupMenuItem(value: 'refresh', child: Text('Muat Ulang')),
             ],
           ),
         ],
@@ -197,8 +196,7 @@ class _SellerChannelRoomPageState extends State<SellerChannelRoomPage> {
               child: const ChatStateMessage(
                 icon: Icons.campaign_outlined,
                 title: 'Belum ada siaran',
-                description:
-                    'Kirim pengumuman atau promo toko pertama Anda ke para pengikut.',
+                description: 'Kirim pengumuman atau promo toko pertama Anda ke para pengikut.',
               ),
             ),
           ),
@@ -217,7 +215,8 @@ class _SellerChannelRoomPageState extends State<SellerChannelRoomPage> {
         separatorBuilder: (_, _) => const SizedBox(height: 14),
         itemBuilder: (context, index) {
           final msg = messages[index];
-          final showDate = index == 0 ||
+          final showDate =
+              index == 0 ||
               !ChatDateFormatter.isSameLocalDay(
                 messages[index - 1].createdAt,
                 msg.createdAt,

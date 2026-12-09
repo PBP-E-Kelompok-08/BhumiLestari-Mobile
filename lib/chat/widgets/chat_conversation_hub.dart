@@ -226,14 +226,17 @@ class _ChatConversationHubScaffoldState<T>
                     child: Wrap(
                       spacing: 10,
                       runSpacing: 8,
-                      children: widget.filterOptions.map((option) {
-                        final isSelected = widget.selectedFilter == option.value;
-                        return ChatFilterChip(
-                          label: option.label,
-                          isSelected: isSelected,
-                          onTap: () => widget.onFilterChanged(option.value),
-                        );
-                      }).toList(growable: false),
+                      children: widget.filterOptions
+                          .map((option) {
+                            final isSelected =
+                                widget.selectedFilter == option.value;
+                            return ChatFilterChip(
+                              label: option.label,
+                              isSelected: isSelected,
+                              onTap: () => widget.onFilterChanged(option.value),
+                            );
+                          })
+                          .toList(growable: false),
                     ),
                   ),
                 ],

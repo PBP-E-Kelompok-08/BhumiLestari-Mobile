@@ -35,23 +35,25 @@ class _LoginPageState extends State<LoginPage> {
     setState(() => _loading = true);
 
     try {
-      final session =
-          await UserSession.auth.login(email: email, password: password);
+      final session = await UserSession.auth.login(
+        email: email,
+        password: password,
+      );
       await UserSession.start(session, remember: _rememberMe);
       if (!mounted) return;
 
-      final name = session.user['current_name'] ??
+      final name =
+          session.user['current_name'] ??
           session.user['full_name'] ??
           session.user['username'] ??
           '';
-          
+
       final isAdmin = session.user['role'] == 'admin';
       Navigator.pushNamedAndRemoveUntil(
-          context,
-          isAdmin
-              ? AppRouteNames.productVerification
-              : AppRouteNames.products,
-          (route) => false);
+        context,
+        isAdmin ? AppRouteNames.productVerification : AppRouteNames.products,
+        (route) => false,
+      );
       showAuthSnack(context, 'Selamat datang, $name!');
     } catch (e) {
       if (!mounted) return;
@@ -67,16 +69,22 @@ class _LoginPageState extends State<LoginPage> {
       child: Column(
         children: [
           Text.rich(
-            TextSpan(children: [
-              TextSpan(
+            TextSpan(
+              children: [
+                TextSpan(
                   text: 'Welcome ',
                   style: slab(
-                      size: 26,
-                      weight: FontWeight.bold,
-                      color: AuthColors.greenText)),
-              TextSpan(
-                  text: 'Back', style: slab(size: 26, weight: FontWeight.bold)),
-            ]),
+                    size: 26,
+                    weight: FontWeight.bold,
+                    color: AuthColors.greenText,
+                  ),
+                ),
+                TextSpan(
+                  text: 'Back',
+                  style: slab(size: 26, weight: FontWeight.bold),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 4),
           Text('Please enter your details', style: slab(size: 14)),
@@ -107,7 +115,8 @@ class _LoginPageState extends State<LoginPage> {
                     activeColor: AuthColors.link,
                     side: const BorderSide(color: AuthColors.border),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(2)),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),

@@ -3,6 +3,10 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
+import 'package:bhumilestari_mobile/navigation/app_user_role.dart';
+import 'package:bhumilestari_mobile/widgets/app_bottom_navigation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:bhumilestari_mobile/main_reviews_preview.dart' as preview;
@@ -86,6 +90,102 @@ Future<void> actionButton(WidgetTester tester, String action) async {
 }
 
 void main() {
+  testWidgets(
+    'admin footer stays visible during loading empty error and retry',
+    (tester) async {
+      size(tester);
+      GoogleFonts.config.allowRuntimeFetching = false;
+      final pending = Completer<http.Response>();
+      var calls = 0;
+      final api = service((_) async {
+        calls++;
+        if (calls == 1) return pending.future;
+        if (calls == 2) return response({'detail': 'Server sibuk'}, 503);
+        return response(page(empty: true));
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ModerationReportsPage(
+            service: api,
+            showNavigation: true,
+            profileLabel: 'Admin QA',
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Moderasi'), findsOneWidget);
+      expect(find.text('Admin QA'), findsOneWidget);
+      expect(
+        tester
+            .widget<BottomNavigationBar>(find.byType(BottomNavigationBar))
+            .currentIndex,
+        1,
+      );
+      pending.complete(response(page(empty: true)));
+      await tester.pumpAndSettle();
+      expect(find.text('Tidak ada laporan pada status ini.'), findsOneWidget);
+      expect(find.text('Halaman 1'), findsNothing);
+      expect(find.text('Sebelumnya'), findsNothing);
+      expect(find.text('Berikutnya'), findsNothing);
+      await tester.tap(find.text('Moderasi'));
+      await tester.pumpAndSettle();
+      expect(find.text('Server sibuk'), findsOneWidget);
+      expect(find.byType(BottomNavigationBar), findsOneWidget);
+      await tester.tap(find.text('Coba lagi'));
+      await tester.pumpAndSettle();
+      expect(find.text('0 laporan'), findsOneWidget);
+      expect(find.byType(BottomNavigationBar), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'admin moves report moderation report moderation without losing footer',
+    (tester) async {
+      size(tester);
+      GoogleFonts.config.allowRuntimeFetching = false;
+      final api = service((_) async => response(page(empty: true)));
+      Widget reportScreen() => const Scaffold(
+        body: Text('Laporan tujuan'),
+        bottomNavigationBar: AppBottomNavigationBar(
+          role: AppUserRole.admin,
+          currentRoute: AppRouteNames.salesReport,
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: reportScreen(),
+          routes: {
+            AppRouteNames.reviewModeration: (_) =>
+                ModerationReportsPage(service: api, showNavigation: true),
+            AppRouteNames.salesReport: (_) => reportScreen(),
+          },
+        ),
+      );
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.text('Moderasi'));
+        await tester.pumpAndSettle();
+        expect(find.text('Moderasi Ulasan'), findsOneWidget);
+        expect(find.byType(BottomNavigationBar), findsOneWidget);
+        expect(
+          tester
+              .widget<BottomNavigationBar>(find.byType(BottomNavigationBar))
+              .currentIndex,
+          1,
+        );
+        await tester.tap(find.text('Lap. Penjualan'));
+        await tester.pumpAndSettle();
+        expect(find.text('Laporan tujuan'), findsOneWidget);
+        expect(
+          tester
+              .widget<BottomNavigationBar>(find.byType(BottomNavigationBar))
+              .currentIndex,
+          2,
+        );
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
   test('moderation uses authenticated list and correct PATCH action, including 204', () async {
     final calls = <String>[];
     final api = service((request) async {

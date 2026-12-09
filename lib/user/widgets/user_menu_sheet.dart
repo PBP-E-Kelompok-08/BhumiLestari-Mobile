@@ -4,6 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
 import 'package:bhumilestari_mobile/user/user_session.dart';
 
+import 'user_avatar.dart';
+
 const _danger = Color(0xFFB3261E);
 const _primary = Color(0xFF4A6358);
 
@@ -35,15 +37,18 @@ Future<void> showUserMenuSheet(BuildContext context) {
             ];
 
             if (snapshot.connectionState != ConnectionState.done) {
-              children.add(const Padding(
-                padding: EdgeInsets.all(24),
-                child: CircularProgressIndicator(color: _primary),
-              ));
+              children.add(
+                const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: CircularProgressIndicator(color: _primary),
+                ),
+              );
             } else if (snapshot.data == null) {
               children.addAll(_guestItems(context, sheetContext));
             } else {
               children.addAll(
-                  _memberItems(context, sheetContext, snapshot.data!));
+                _memberItems(context, sheetContext, snapshot.data!),
+              );
             }
 
             return Column(mainAxisSize: MainAxisSize.min, children: children);
@@ -55,30 +60,34 @@ Future<void> showUserMenuSheet(BuildContext context) {
 }
 
 List<Widget> _guestItems(BuildContext context, BuildContext sheetContext) => [
-      ListTile(
-        title: Text('Kamu belum login',
-            style: GoogleFonts.prompt(fontWeight: FontWeight.w600)),
-        subtitle: Text('Masuk untuk mengakses akunmu.',
-            style: GoogleFonts.prompt(fontSize: 12)),
-      ),
-      const Divider(height: 1),
-      ListTile(
-        leading: const Icon(Icons.login, color: _primary),
-        title: Text('Login', style: GoogleFonts.prompt()),
-        onTap: () {
-          Navigator.pop(sheetContext);
-          Navigator.pushNamed(context, AppRouteNames.login);
-        },
-      ),
-      ListTile(
-        leading: const Icon(Icons.person_add_alt, color: _primary),
-        title: Text('Sign Up', style: GoogleFonts.prompt()),
-        onTap: () {
-          Navigator.pop(sheetContext);
-          Navigator.pushNamed(context, AppRouteNames.register);
-        },
-      ),
-    ];
+  ListTile(
+    title: Text(
+      'Kamu belum login',
+      style: GoogleFonts.prompt(fontWeight: FontWeight.w600),
+    ),
+    subtitle: Text(
+      'Masuk untuk mengakses akunmu.',
+      style: GoogleFonts.prompt(fontSize: 12),
+    ),
+  ),
+  const Divider(height: 1),
+  ListTile(
+    leading: const Icon(Icons.login, color: _primary),
+    title: Text('Login', style: GoogleFonts.prompt()),
+    onTap: () {
+      Navigator.pop(sheetContext);
+      Navigator.pushNamed(context, AppRouteNames.login);
+    },
+  ),
+  ListTile(
+    leading: const Icon(Icons.person_add_alt, color: _primary),
+    title: Text('Sign Up', style: GoogleFonts.prompt()),
+    onTap: () {
+      Navigator.pop(sheetContext);
+      Navigator.pushNamed(context, AppRouteNames.register);
+    },
+  ),
+];
 
 List<Widget> _memberItems(
   BuildContext context,
@@ -89,12 +98,11 @@ List<Widget> _memberItems(
   final email = (user['email'] ?? '').toString();
   return [
     ListTile(
-      leading: const CircleAvatar(
-        backgroundColor: Color(0xFFD9D9D9),
-        child: Icon(Icons.person, color: Colors.grey),
+      leading: UserAvatar(url: user['logo_url'] as String?),
+      title: Text(
+        name.isEmpty ? (user['username'] ?? 'Pengguna').toString() : name,
+        style: GoogleFonts.prompt(fontWeight: FontWeight.w600),
       ),
-      title: Text(name.isEmpty ? (user['username'] ?? 'Pengguna').toString() : name,
-          style: GoogleFonts.prompt(fontWeight: FontWeight.w600)),
       subtitle: email.isEmpty
           ? null
           : Text(email, style: GoogleFonts.prompt(fontSize: 12)),
@@ -129,9 +137,13 @@ Future<void> _logout(BuildContext context) async {
   }
   // Dashboard tetap di bawah, jadi user bisa kembali tanpa login.
   navigator.pushNamedAndRemoveUntil(
-      AppRouteNames.login, (route) => route.isFirst);
-  messenger.showSnackBar(const SnackBar(
-    content: Text('Berhasil logout. Sampai jumpa lagi!'),
-    behavior: SnackBarBehavior.floating,
-  ));
+    AppRouteNames.login,
+    (route) => route.isFirst,
+  );
+  messenger.showSnackBar(
+    const SnackBar(
+      content: Text('Berhasil logout. Sampai jumpa lagi!'),
+      behavior: SnackBarBehavior.floating,
+    ),
+  );
 }

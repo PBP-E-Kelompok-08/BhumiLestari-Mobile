@@ -26,7 +26,7 @@ class CartQuantityControl extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           InkWell(
-            onTap: quantity > 1 ? onDecrease : null,
+            onTap: onDecrease,
             child: const Icon(Icons.remove, size: 14, color: Colors.black),
           ),
           Text(

@@ -10,6 +10,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bhumilestari_mobile/main.dart';
+import 'package:bhumilestari_mobile/order_list.dart';
 import 'package:bhumilestari_mobile/navigation/app_navigation_config.dart';
 import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
 import 'package:bhumilestari_mobile/navigation/app_router.dart';
@@ -68,7 +69,7 @@ void main() {
     await tester.pumpWidget(
       _navigationApp(
         role: AppUserRole.buyer,
-        currentRoute: AppRouteNames.orders,
+        currentRoute: AppRouteNames.purchaseHistory,
         observer: observer,
         // Isolate navigation from the catalog's asynchronous API request.
         routes: {
@@ -87,27 +88,55 @@ void main() {
   });
 
   for (final entry in [
-    (AppUserRole.buyer, 'Riwayat Beli'),
-    (AppUserRole.seller, 'Pesanan'),
+    (AppUserRole.buyer, 'Riwayat Beli', AppRouteNames.purchaseHistory),
+    (AppUserRole.seller, 'Pesanan', AppRouteNames.orders),
   ]) {
     testWidgets('${entry.$2} membuka route pesanan untuk ${entry.$1.name}', (
       tester,
     ) async {
+      UserSession.user = {'role': entry.$1.name, 'full_name': 'Akun QA'};
       final observer = _RouteObserver();
       await tester.pumpWidget(
         _navigationApp(
           role: entry.$1,
           currentRoute: AppRouteNames.products,
           observer: observer,
-          routes: {
-            AppRouteNames.orders: AppRouter.routes[AppRouteNames.orders]!,
-          },
+          routes: {entry.$3: AppRouter.routes[entry.$3]!},
         ),
       );
       await tester.tap(find.text(entry.$2));
       await tester.pumpAndSettle();
-      expect(observer.pushed.last, AppRouteNames.orders);
+      expect(observer.pushed.last, entry.$3);
       expect(find.text('Halaman awal'), findsNothing);
+      expect(find.byType(PesananPage), findsOneWidget);
+      expect(
+        tester
+            .widget<AppBottomNavigationBar>(find.byType(AppBottomNavigationBar))
+            .currentRoute,
+        entry.$3,
+      );
+    });
+  }
+
+  for (final role in [
+    AppUserRole.guest,
+    AppUserRole.seller,
+    AppUserRole.admin,
+  ]) {
+    testWidgets('route Riwayat Beli menolak ${role.name}', (tester) async {
+      UserSession.user = role == AppUserRole.guest ? null : {'role': role.name};
+      await tester.pumpWidget(
+        MaterialApp(
+          initialRoute: AppRouteNames.purchaseHistory,
+          routes: {
+            AppRouteNames.purchaseHistory:
+                AppRouter.routes[AppRouteNames.purchaseHistory]!,
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(PesananPage), findsNothing);
+      expect(tester.takeException(), isNull);
     });
   }
 
@@ -119,6 +148,7 @@ void main() {
         AppRouteNames.products,
         AppRouteNames.cart,
         AppRouteNames.orders,
+        AppRouteNames.purchaseHistory,
         AppRouteNames.salesReport,
         AppRouteNames.chat,
         AppRouteNames.profile,
@@ -133,7 +163,7 @@ void main() {
     expect(routes, [
       AppRouteNames.products,
       AppRouteNames.cart,
-      AppRouteNames.orders,
+      AppRouteNames.purchaseHistory,
       AppRouteNames.chat,
       AppRouteNames.profile,
     ]);

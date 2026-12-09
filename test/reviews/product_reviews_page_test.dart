@@ -177,7 +177,7 @@ void main() {
               padding: EdgeInsets.all(20),
               child: ReviewStoreHeader(
                 storeName: 'Toko Berrilium Produk Ramah Lingkungan Nusantara',
-                description: 'Rating toko 5.0 / 5 · 120 ulasan',
+                description: 'Rating toko 5.0 / 5.0 · 120 ulasan',
                 detail: '12 ulasan untuk produk ini',
               ),
             ),
@@ -210,7 +210,7 @@ void main() {
       expect(find.byType(ProductReviewSnippet), findsOneWidget);
       expect(find.text('Nyaman dipakai setiap hari.'), findsOneWidget);
       expect(find.text('Ulasan (10)'), findsOneWidget);
-      expect(find.text('4.2 / 5'), findsOneWidget);
+      expect(find.text('4.2 / 5.0'), findsOneWidget);
       final productHeader = find.byKey(const Key('review-product-header'));
       final storeHeader = find.byKey(const Key('review-store-header'));
       expect(
@@ -263,7 +263,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(StoreReviewsPage), findsOneWidget);
       expect(requests, 2);
-      expect(find.text('4.2 / 5'), findsOneWidget);
+      expect(find.text('4.2 / 5.0'), findsOneWidget);
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('goldens/product_reviews_list.png'),

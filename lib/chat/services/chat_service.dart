@@ -38,13 +38,14 @@ class ChatService {
     final trimmed = query?.trim();
     final response = await _client.getJson(
       ApiEndpoints.chatSellersSearch,
-      queryParameters:
-          (trimmed != null && trimmed.isNotEmpty) ? {'q': trimmed} : null,
+      queryParameters: (trimmed != null && trimmed.isNotEmpty)
+          ? {'q': trimmed}
+          : null,
     );
     final body = _expectMap(response, 'Format daftar penjual tidak sesuai.');
-    return ChatJson.asMapList(
-      body['sellers'],
-    ).map(ChatSellerOption.fromJson).toList(growable: false);
+    return ChatJson.asMapList(body['sellers'])
+        .map(ChatSellerOption.fromJson)
+        .toList(growable: false);
   }
 
   /// Membuat atau mengambil sesi AI aktif dengan penjual (`seller_id = User.id`).
@@ -186,9 +187,9 @@ class ChatService {
       },
     );
     final body = _expectMap(response, 'Format daftar chat tidak sesuai.');
-    return ChatJson.asMapList(
-      body['sessions'],
-    ).map(ChatSessionSummary.fromJson).toList(growable: false);
+    return ChatJson.asMapList(body['sessions'])
+        .map(ChatSessionSummary.fromJson)
+        .toList(growable: false);
   }
 
   /// Mengambil daftar inbox direct penjual (`tab`: `semua`, `belum_dibaca`, `belum_dibalas`, `diarsipkan`).
@@ -205,10 +206,13 @@ class ChatService {
           'search': trimmedSearch,
       },
     );
-    final body = _expectMap(response, 'Format daftar chat penjual tidak sesuai.');
-    return ChatJson.asMapList(
-      body['sessions'],
-    ).map(ChatSessionSummary.fromJson).toList(growable: false);
+    final body = _expectMap(
+      response,
+      'Format daftar chat penjual tidak sesuai.',
+    );
+    return ChatJson.asMapList(body['sessions'])
+        .map(ChatSessionSummary.fromJson)
+        .toList(growable: false);
   }
 
   /// Mengambil konfigurasi bot penjual yang sedang login.
@@ -241,13 +245,14 @@ class ChatService {
     final trimmed = productId?.trim();
     final response = await _client.getJson(
       ApiEndpoints.sellerChatKnowledge,
-      queryParameters:
-          (trimmed != null && trimmed.isNotEmpty) ? {'product_id': trimmed} : null,
+      queryParameters: (trimmed != null && trimmed.isNotEmpty)
+          ? {'product_id': trimmed}
+          : null,
     );
     final body = _expectMap(response, 'Format basis pengetahuan tidak sesuai.');
-    return ChatJson.asMapList(
-      body['knowledges'],
-    ).map(SellerKnowledgeItem.fromJson).toList(growable: false);
+    return ChatJson.asMapList(body['knowledges'])
+        .map(SellerKnowledgeItem.fromJson)
+        .toList(growable: false);
   }
 
   /// Menambahkan entri Q&A baru ke basis pengetahuan bot penjual.
@@ -402,13 +407,14 @@ class ChatService {
     final trimmed = query?.trim();
     final response = await _client.getJson(
       ApiEndpoints.broadcastChannelsExplore,
-      queryParameters:
-          (trimmed != null && trimmed.isNotEmpty) ? {'q': trimmed} : null,
+      queryParameters: (trimmed != null && trimmed.isNotEmpty)
+          ? {'q': trimmed}
+          : null,
     );
     final body = _expectMap(response, 'Format daftar channel tidak sesuai.');
-    return ChatJson.asMapList(
-      body['channels'],
-    ).map(BroadcastChannel.fromJson).toList(growable: false);
+    return ChatJson.asMapList(body['channels'])
+        .map(BroadcastChannel.fromJson)
+        .toList(growable: false);
   }
 
   /// Menambahkan saluran toko ke daftar channel pengguna tanpa auto-follow.

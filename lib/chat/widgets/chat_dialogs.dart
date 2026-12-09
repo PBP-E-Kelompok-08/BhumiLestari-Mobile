@@ -137,10 +137,7 @@ Future<void> showChatReportDialog(
 
 /// Popover pelaporan pengguna oleh pembeli atau penjual sesuai desain Figma.
 class ChatReportDialog extends StatefulWidget {
-  const ChatReportDialog({
-    super.key,
-    required this.onSubmit,
-  });
+  const ChatReportDialog({super.key, required this.onSubmit});
 
   final Future<void> Function(String reason) onSubmit;
 
@@ -455,7 +452,8 @@ class _KnowledgeEditDialogState extends State<_KnowledgeEditDialog> {
         .whereType<String>()
         .toSet();
     final dropdownValue =
-        (_selectedProductId != null && validProductIds.contains(_selectedProductId))
+        (_selectedProductId != null &&
+            validProductIds.contains(_selectedProductId))
         ? _selectedProductId
         : null;
 
@@ -581,8 +579,9 @@ class _KnowledgeEditDialogState extends State<_KnowledgeEditDialog> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   TextButton(
-                    onPressed:
-                        _isSaving ? null : () => Navigator.of(context).pop(),
+                    onPressed: _isSaving
+                        ? null
+                        : () => Navigator.of(context).pop(),
                     child: Text(
                       'Batal',
                       style: GoogleFonts.prompt(color: ChatPalette.darkSage),

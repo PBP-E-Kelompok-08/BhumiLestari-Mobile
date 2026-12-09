@@ -208,7 +208,7 @@ dan glow dimatikan pada daftar dan filter horizontal; pull-to-refresh tetap akti
 
 Urutan halaman ulasan produk: identitas produk → informasi toko → cuplikan
 ulasan. Rata-rata ditulis konsisten dengan satu desimal dan skala yang sama
-(misalnya `5.0 / 5`) pada cuplikan maupun ringkasan daftar. Rating individual
+(misalnya `5.0 / 5.0`) pada cuplikan maupun ringkasan daftar. Rating individual
 dan pilihan filter tetap berupa bilangan bulat 1–5.
 
 Foto tersedia melalui form ulasan baru (maks. 3 foto, 2 MB/foto, JPG/PNG/WEBP).

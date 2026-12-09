@@ -65,9 +65,7 @@ class _LaporanPageState extends State<LaporanPage> {
           for (final card in cards)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                '${card.label}: ${card.value.replaceAll(',', '.').replaceAll('/ 5.0', '/ 5')}',
-              ),
+              child: Text('${card.label}: ${card.value.replaceAll(',', '.')}'),
             ),
           const Divider(),
           Text(
@@ -89,7 +87,7 @@ class _LaporanPageState extends State<LaporanPage> {
                   const SizedBox(width: 12),
                   Flexible(
                     child: Text(
-                      '${row.rating.replaceAll(',', '.')} / 5 · ${row.count} ulasan',
+                      '${row.rating.replaceAll(',', '.')} / 5.0 · ${row.count} ulasan',
                       textAlign: TextAlign.end,
                     ),
                   ),
@@ -136,10 +134,7 @@ class _LaporanPageState extends State<LaporanPage> {
                     border: OutlineInputBorder(),
                   ),
                   items: const [
-                    DropdownMenuItem(
-                      value: 'bulanan',
-                      child: Text('Bulanan'),
-                    ),
+                    DropdownMenuItem(value: 'bulanan', child: Text('Bulanan')),
                     DropdownMenuItem(
                       value: 'mingguan',
                       child: Text('7 hari terakhir'),

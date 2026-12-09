@@ -1,3 +1,4 @@
+import 'package:bhumilestari_mobile/chat/widgets/channel_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:bhumilestari_mobile/chat/models/broadcast_channel.dart';
@@ -66,13 +67,14 @@ class _SellerChannelListPageState extends State<SellerChannelListPage> {
     try {
       final user = UserSession.user ?? await UserSession.currentUser();
       if (!mounted || user == null) return;
-      final label = (user['current_name'] ??
-              user['full_name'] ??
-              user['store_name'] ??
-              user['username'] ??
-              '')
-          .toString()
-          .trim();
+      final label =
+          (user['current_name'] ??
+                  user['full_name'] ??
+                  user['store_name'] ??
+                  user['username'] ??
+                  '')
+              .toString()
+              .trim();
       if (label.isNotEmpty) setState(() => _resolvedProfileLabel = label);
     } catch (_) {
       // Abaikan jika profil belum tersedia.
@@ -202,6 +204,7 @@ class _SellerChannelListPageState extends State<SellerChannelListPage> {
           rows.add(
             ChatConversationListTile(
               title: myChannel.name,
+              avatarUrl: channelLogo(myChannel),
               subtitle:
                   myChannel.lastMessage?.content ??
                   (myChannel.description.isNotEmpty
@@ -234,6 +237,7 @@ class _SellerChannelListPageState extends State<SellerChannelListPage> {
             rows.add(
               ChatConversationListTile(
                 title: channel.name,
+                avatarUrl: channelLogo(channel),
                 subtitle:
                     channel.lastMessage?.content ??
                     (channel.description.isNotEmpty

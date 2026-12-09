@@ -116,10 +116,7 @@ class ChatSessionSummary {
     return ChatSessionSummary(
       id: ChatJson.asString(json['id']),
       // Seller inbox tidak mengirim session_type dan selalu bertipe direct.
-      sessionType: ChatJson.asString(
-        json['session_type'],
-        fallback: 'direct',
-      ),
+      sessionType: ChatJson.asString(json['session_type'], fallback: 'direct'),
       status: ChatJson.asString(json['status'], fallback: 'active'),
       seller: sellerMap == null ? null : ChatParticipant.fromJson(sellerMap),
       buyer: buyerMap == null ? null : ChatParticipant.fromJson(buyerMap),
@@ -190,9 +187,9 @@ class ChatSessionDetail {
       rating: ratingRaw is Map
           ? ChatRating.fromJson(ChatJson.asMap(ratingRaw))
           : null,
-      messages: ChatJson.asMapList(
-        json['messages'],
-      ).map(ChatMessage.fromJson).toList(growable: false),
+      messages: ChatJson.asMapList(json['messages'])
+          .map(ChatMessage.fromJson)
+          .toList(growable: false),
     );
   }
 

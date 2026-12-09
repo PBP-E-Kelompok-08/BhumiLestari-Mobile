@@ -78,6 +78,10 @@ abstract final class AppRouter {
       allowed: const {AppUserRole.buyer, AppUserRole.seller},
       builder: (role, label) => PesananPage(role: role, profileLabel: label),
     ),
+    AppRouteNames.purchaseHistory: (_) => DashboardRoute(
+      allowed: const {AppUserRole.buyer},
+      builder: (role, label) => PesananPage(role: role, profileLabel: label),
+    ),
     AppRouteNames.salesReport: (_) => DashboardRoute(
       allowed: const {AppUserRole.seller, AppUserRole.admin},
       builder: (role, label) => LaporanPage(role: role, profileLabel: label),
@@ -92,6 +96,10 @@ abstract final class AppRouter {
     AppRouteNames.login: (_) => const LoginPage(),
     AppRouteNames.register: (_) => const RegisterPage(),
     AppRouteNames.productVerification: (_) => const ProductVerificationPage(),
-    AppRouteNames.reviewModeration: (_) => const ModerationReportsPage(),
+    AppRouteNames.reviewModeration: (_) => DashboardRoute(
+      allowed: const {AppUserRole.admin},
+      builder: (_, label) =>
+          ModerationReportsPage(showNavigation: true, profileLabel: label),
+    ),
   };
 }

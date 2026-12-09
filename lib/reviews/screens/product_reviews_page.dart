@@ -226,7 +226,7 @@ class _ProductReviewsPageState extends State<ProductReviewsPage> {
                         child: ReviewStoreHeader(
                           storeName: data.storeName,
                           description:
-                              'Rating toko ${data.average.toStringAsFixed(1)} / 5 · ${data.total} ulasan',
+                              'Rating toko ${data.average.toStringAsFixed(1)} / 5.0 · ${data.total} ulasan',
                           detail: '${data.count} ulasan untuk produk ini',
                         ),
                       ),

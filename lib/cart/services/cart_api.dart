@@ -5,13 +5,13 @@ import 'package:bhumilestari_mobile/services/api_exception.dart';
 class CartApi {
   final _api = ApiClient();
 
-  // 1. Ambil isi keranjang (GET /api/v1/checkout/cart/)
+  // Ambil isi keranjang
   Future<Map<String, dynamic>> getCart() async {
     final response = await _api.getJson(ApiEndpoints.cart, authenticated: true);
     return response is Map<String, dynamic> ? response : {};
   }
 
-  // 2. Tambah item ke keranjang (POST /api/v1/checkout/cart/items/)
+  // Tambah item ke keranjang
   Future<void> addToCart({
     required String productId,
     int quantity = 1,
@@ -28,7 +28,7 @@ class CartApi {
     );
   }
 
-  // 3. Ubah kuantitas item (PATCH /api/v1/checkout/cart/items/<item_id>/)
+  // Ubah kuantitas item
   Future<void> updateQuantity({
     required int itemId,
     required int quantity,
@@ -40,7 +40,7 @@ class CartApi {
     );
   }
 
-  // 4. Simpan item yang dicentang (PATCH /api/v1/checkout/cart/selection/)
+  // Simpan item yang dicentang
   Future<void> updateSelection(List<int> selectedIds) async {
     await _api.patchJson(
       ApiEndpoints.cartSelection,
@@ -49,12 +49,12 @@ class CartApi {
     );
   }
 
-  // 5. Hapus item dari keranjang (DELETE /api/v1/checkout/cart/items/<item_id>/)
+  // Hapus item dari keranjang
   Future<void> deleteItem(int itemId) async {
     await _api.deleteJson(ApiEndpoints.cartItem(itemId));
   }
 
-  // 6. Ambil ringkasan checkout (GET /api/v1/checkout/summary/)
+  // Ambil ringkasan checkout
   Future<Map<String, dynamic>> getCheckoutSummary() async {
     final response = await _api.getJson(
       ApiEndpoints.checkoutSummary,
@@ -63,7 +63,7 @@ class CartApi {
     return response is Map<String, dynamic> ? response : {};
   }
 
-  // 7. Buat pesanan baru dari form checkout (POST /api/v1/checkout/orders/)
+  // Buat pesanan baru dari form checkout
   Future<Map<String, dynamic>> createOrder(
     Map<String, dynamic> orderData,
   ) async {
@@ -75,23 +75,50 @@ class CartApi {
     return response is Map<String, dynamic> ? response : {};
   }
 
-  // 8. Ambil daftar riwayat pesanan (GET /api/v1/checkout/orders/)
-  Future<List<dynamic>> getOrders() async {
+  // Ambil daftar riwayat pesanan
+  Future<Map<String, dynamic>> getOrders({
+    String? status,
+    int page = 1,
+  }) async {
+    final query = <String, String>{
+      'page': '$page',
+      if (status != null && status.isNotEmpty) 'status': status,
+    };
+
     final response = await _api.getJson(
-      ApiEndpoints.orders,
+      '${ApiEndpoints.orders}?${Uri(queryParameters: query).query}',
       authenticated: true,
     );
-    if (response is List) return response;
-    if (response is Map) return response['orders'] ?? response['results'] ?? [];
-    return [];
+
+    return response is Map<String, dynamic> ? response : {};
   }
 
-  // 9. Ambil detail pesanan (GET /api/v1/checkout/orders/<order_id>/)
+  // Ambil detail pesanan
   Future<Map<String, dynamic>> getOrderDetail(int orderId) async {
     final response = await _api.getJson(
       ApiEndpoints.order(orderId),
       authenticated: true,
     );
+
+    if (response is Map<String, dynamic>) {
+      final order = response['order'];
+      return order is Map<String, dynamic> ? order : response;
+    }
+
+    return {};
+  }
+
+  // Ubah status pesanan
+  Future<Map<String, dynamic>> updateOrderStatus({
+    required int orderId,
+    required String action,
+  }) async {
+    final response = await _api.patchJson(
+      ApiEndpoints.order(orderId),
+      body: {'action': action},
+      authenticated: true,
+    );
+
     return response is Map<String, dynamic> ? response : {};
   }
 
