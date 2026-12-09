@@ -183,11 +183,11 @@ Rangkuman penggunaan AI dapat dilihat di link berikut:
 <li>https://claude.ai/artifact/H2xMyP2daK4XgvkcKPpur7</li>
 </ul>
 
-### AI Disclosure Modul User - Athifah Mufidah
+### AI Disclosure Modul Keranjang & Checkout - Athifah Mufidah
 <div align="justify">
 Saya menggunakan AI untuk membantu mengerjakan modul Keranjang Belanja (Cart) dan Checkout pada aplikasi mobile BhumiLestari, mencakup pembuatan kerangka UI Flutter, pemetaan alur API endpoint dari backend Django, serta penyesuaian struktur model data dan service di Flutter. AI juga saya gunakan sebagai rekan diskusi untuk menyelesaikan kendala konfigurasi environment Flutter, menyelaraskan kontrak API antara function-based views Django dengan Flutter, serta merancang integrasi fitur pemilihan produk, pengaturan jumlah item, penghapusan item, dan pembuatan pesanan.
 
-Dalam praktiknya, saya tidak langsung menyalin mentah seluruh keluaran dari AI. Kode struktur HTML5 semantik dan kerangka awal widget Flutter yang dihasilkan AI hanya saya jadikan referensi fondasi, yang kemudian saya modifikasi secara mandiri agar sesuai dengan rancangan Figma dan konvensi kode proyek. Untuk bagian integrasi backend, AI membantu memetakan format serta JSON dari fungsi Django yang sudah tersedia agar alur penghubungan endpoint berjalan lebih terstruktur. Seluruh penyesuaian tampilan, pengujian fitur, serta keputusan akhir kode yang di-<i>commit</i> ke repositori tetap berada di bawah kendali dan validasi saya sendiri.
+Dalam praktiknya, saya tidak langsung menyalin mentah seluruh keluaran dari AI. Kode struktur HTML5 semantik dan kerangka awal widget Flutter yang dihasilkan AI hanya saya jadikan referensi fondasi, yang kemudian saya modifikasi secara mandiri agar sesuai dengan rancangan Figma dan konvensi kode proyek. Untuk bagian integrasi backend, AI membantu memetakan format serta JSON dari fungsi Django yang sudah tersedia agar alur penghubungan endpoint berjalan lebih terstruktur. Seluruh penyesuaian tampilan, pengujian fitur, serta keputusan akhir kode repositori tetap berada di bawah kendali dan validasi saya sendiri.
 
 Rangkuman penggunaan AI dapat dilihat di link berikut:
 <ul>
