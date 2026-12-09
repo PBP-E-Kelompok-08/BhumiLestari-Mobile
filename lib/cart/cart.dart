@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:bhumilestari_mobile/cart/models/cart_item.dart';
 import 'package:bhumilestari_mobile/cart/services/cart_api.dart';
 import 'package:bhumilestari_mobile/cart/widgets/cart_header.dart';
@@ -123,18 +124,101 @@ class _CartPageState extends State<CartPage> {
     }
   }
 
+  // Popup konfirmasi saat quantity turun ke 0.
+  Future<bool?> _confirmRemove(CartItem item) {
+    return showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFFFBF8EB),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        title: Text(
+          'Hapus dari keranjang?',
+          style: GoogleFonts.prompt(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Colors.black,
+          ),
+        ),
+        content: Text(
+          '${item.name} akan dihapus dari keranjang.',
+          style: GoogleFonts.prompt(
+            fontSize: 12,
+            color: const Color(0xFF4A4A4A),
+          ),
+        ),
+        actions: [
+          OutlinedButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            style: OutlinedButton.styleFrom(
+              backgroundColor: Colors.white,
+              side: const BorderSide(color: primaryColor),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: Text(
+              'Batal',
+              style: GoogleFonts.prompt(fontSize: 12, color: primaryColor),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFC94A4A),
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: Text(
+              'Hapus',
+              style: GoogleFonts.prompt(fontSize: 12, color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> changeQuantity(CartItem item, int change) async {
     final oldQuantity = item.quantity;
     final newQuantity = oldQuantity + change;
 
-    if (newQuantity < 1) return;
+    if (newQuantity < 0) return;
+
+    // Jika quantity menjadi 0, tanya dulu sebelum menghapus dari keranjang.
+    // Kalau dibatalkan, quantity tetap seperti semula.
+    if (newQuantity == 0) {
+      final confirmed = await _confirmRemove(item);
+      if (confirmed != true || !mounted) return;
+
+      try {
+        await _cartApi.deleteItem(item.id);
+
+        if (!mounted) return;
+
+        setState(() {
+          items.removeWhere((element) => element.id == item.id);
+        });
+      } catch (e) {
+        if (!mounted) return;
+        _showError(_cartApi.errorMessage(e));
+      }
+
+      return;
+    }
 
     setState(() {
       item.quantity = newQuantity;
     });
 
     try {
-      await _cartApi.updateQuantity(itemId: item.id, quantity: newQuantity);
+      await _cartApi.updateQuantity(
+        itemId: item.id,
+        quantity: newQuantity,
+      );
     } catch (e) {
       if (!mounted) return;
 
@@ -144,11 +228,6 @@ class _CartPageState extends State<CartPage> {
 
       _showError(_cartApi.errorMessage(e));
     }
-  }
-
-  void _showError(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _goToCheckout() async {
@@ -241,6 +320,17 @@ class _CartPageState extends State<CartPage> {
             onIncrease: () => changeQuantity(item, 1),
           );
         },
+      ),
+    );
+  }
+
+  void _showError(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
       ),
     );
   }

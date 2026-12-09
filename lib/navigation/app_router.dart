@@ -78,6 +78,10 @@ abstract final class AppRouter {
       allowed: const {AppUserRole.buyer, AppUserRole.seller},
       builder: (role, label) => PesananPage(role: role, profileLabel: label),
     ),
+    AppRouteNames.purchaseHistory: (_) => DashboardRoute(
+      allowed: const {AppUserRole.buyer},
+      builder: (role, label) => PesananPage(role: role, profileLabel: label),
+    ),
     AppRouteNames.salesReport: (_) => DashboardRoute(
       allowed: const {AppUserRole.seller, AppUserRole.admin},
       builder: (role, label) => LaporanPage(role: role, profileLabel: label),
