@@ -19,7 +19,7 @@ abstract final class AppNavigationConfig {
   static const _home = AppNavigationDestination(
     label: 'Ringkasan',
     icon: Icons.space_dashboard_outlined,
-    route: AppRouteNames.home,
+    route: AppRouteNames.sellerSummary,
   );
   static const _products = AppNavigationDestination(
     label: 'Produk',

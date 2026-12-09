@@ -7,8 +7,8 @@ import sys
 import tempfile
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(*, test_labels=None):
+    parser = argparse.ArgumentParser(description='Run API tests on isolated local Django storage.')
     parser.add_argument('--backend-dir', required=True, type=Path)
     args = parser.parse_args()
     backend = args.backend_dir.resolve(strict=True)
@@ -43,7 +43,7 @@ def main():
         from django.test.runner import DiscoverRunner
 
         print('Isolated QA: in-memory SQLite, temporary media, local cache/email.')
-        failures = DiscoverRunner(verbosity=2, interactive=False).run_tests([
+        failures = DiscoverRunner(verbosity=2, interactive=False).run_tests(test_labels or [
             'apps.reviews.test_api', 'reviews_backend_roles',
         ])
     return int(bool(failures))
