@@ -6,6 +6,7 @@ import '../review.dart';
 import '../review_photo.dart';
 import '../widgets/review_photo_picker.dart';
 import '../widgets/product_review_snippet.dart';
+import '../widgets/review_product_thumbnail.dart';
 
 class ReviewFormArguments {
   const ReviewFormArguments({
@@ -13,11 +14,13 @@ class ReviewFormArguments {
     required this.productId,
     required this.storeName,
     required this.productName,
+    this.productImageUrl,
   });
   final int storeId;
   final String productId;
   final String storeName;
   final String productName;
+  final String? productImageUrl;
 }
 
 class ReviewFormPage extends StatefulWidget {
@@ -145,19 +148,13 @@ class _ReviewFormPageState extends State<ReviewFormPage> {
               children: [
                 _panel(
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFE9F3CF),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Icon(
-                          Icons.shopping_bag_outlined,
-                          color: _green,
-                        ),
+                      ReviewProductThumbnail(
+                        imageUrl: widget.arguments.productImageUrl,
+                        baseUrl:
+                            widget.service?.client.baseUrl ??
+                            UserSession.apiClient.baseUrl,
                       ),
                       const SizedBox(width: 12),
                       Expanded(

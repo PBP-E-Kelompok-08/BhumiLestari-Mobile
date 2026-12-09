@@ -1,512 +1,398 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
-import 'package:bhumilestari_mobile/navigation/app_user_role.dart';
-import 'package:bhumilestari_mobile/theme/app_color.dart';
-import 'package:bhumilestari_mobile/widgets/app_bottom_navigation.dart';
-import 'package:bhumilestari_mobile/cart/services/cart_api.dart';
+
+import 'dashboard/dashboard_widgets.dart';
+import 'navigation/app_route_names.dart';
+import 'navigation/app_user_role.dart';
+import 'orders/order_service.dart';
+import 'reviews/review_service.dart';
+import 'reviews/screens/review_form_page.dart';
+import 'theme/app_color.dart';
+import 'user/user_session.dart';
+import 'widgets/app_bottom_navigation.dart';
 
 class PesananPage extends StatefulWidget {
   const PesananPage({
     super.key,
     this.role = AppUserRole.seller,
     this.profileLabel = '',
+    this.service,
   });
-
   final AppUserRole role;
   final String profileLabel;
-
+  final OrderService? service;
   @override
   State<PesananPage> createState() => _PesananPageState();
 }
 
 class _PesananPageState extends State<PesananPage> {
-  final CartApi _cartApi = CartApi();
-
-  List<dynamic> orders = [];
-  Map<String, dynamic> summary = {};
-
-  bool isLoading = true;
-  String? error;
-  String? selectedStatus;
-
-  bool get isSeller => widget.role == AppUserRole.seller;
-
+  late final OrderService _service;
+  final _orders = <StoreOrder>[];
+  OrderPageData? _data;
+  String? _status, _error, _moreError;
+  bool _loading = true, _loadingMore = false;
+  int _request = 0, _page = 1;
   @override
   void initState() {
     super.initState();
-    loadOrders();
+    _service = widget.service ?? OrderService(UserSession.apiClient);
+    _load();
   }
 
-  Future<void> loadOrders() async {
+  Future<void> _load({bool append = false}) async {
+    if (append && (_loading || _loadingMore || !(_data?.hasNext ?? false))) {
+      return;
+    }
+    final request = ++_request;
+    final page = append ? _page + 1 : 1;
     setState(() {
-      isLoading = true;
-      error = null;
+      _loading = !append;
+      _loadingMore = append;
+      _error = null;
+      _moreError = null;
     });
-
     try {
-      final response = await _cartApi.getOrders(
-        status: selectedStatus,
-      );
-
-      if (!mounted) return;
-
+      final data = await _service.list(status: _status, page: page);
+      if (!mounted || request != _request) return;
       setState(() {
-        orders = response['orders'] is List
-            ? response['orders']
-            : [];
-
-        summary = response['summary'] is Map
-            ? Map<String, dynamic>.from(response['summary'])
-            : {};
-
-        isLoading = false;
+        if (!append) _orders.clear();
+        final ids = _orders.map((e) => e.id).toSet();
+        _orders.addAll(data.orders.where((e) => ids.add(e.id)));
+        _data = data;
+        _page = page;
       });
-    } catch (e) {
-      if (!mounted) return;
-
-      setState(() {
-        error = _cartApi.errorMessage(e);
-        isLoading = false;
-      });
+    } catch (error) {
+      if (mounted && request == _request) {
+        setState(() {
+          if (append) {
+            _moreError = dashboardError(error);
+          } else {
+            _error = dashboardError(error);
+          }
+        });
+      }
+    } finally {
+      if (mounted && request == _request) {
+        setState(() {
+          _loading = false;
+          _loadingMore = false;
+        });
+      }
     }
   }
 
-  int getSummary(String key) {
-    return int.tryParse('${summary[key] ?? 0}') ?? 0;
-  }
-
-  String formatRupiah(dynamic value) {
-    final number = int.tryParse('$value') ?? 0;
-    final formatted = number.toString().replaceAllMapped(
-      RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
-      (match) => '${match[1]}.',
-    );
-    return 'Rp $formatted';
-  }
-
-  String formatDate(dynamic value) {
-    final date = DateTime.tryParse('$value')?.toLocal();
-
-    if (date == null) return '-';
-
-    const months = [
-      'Januari', 'Februari', 'Maret', 'April',
-      'Mei', 'Juni', 'Juli', 'Agustus',
-      'September', 'Oktober', 'November', 'Desember',
-    ];
-
-    return '${date.day} ${months[date.month - 1]} ${date.year}';
-  }
-
-  Color statusColor(String status) {
-    switch (status) {
-      case 'diproses':
-        return const Color(0xFFFFC83D);
-      case 'dikirim':
-        return const Color(0xFFA3B36B);
-      case 'selesai':
-        return Colors.grey.shade300;
-      default:
-        return Colors.grey.shade300;
-    }
-  }
-
-  String orderDescription(Map<String, dynamic> order) {
-    final items = order['items'] is List
-        ? order['items'] as List
-        : [];
-
-    if (items.isEmpty) return 'Tidak ada detail produk';
-
-    return items.map((item) {
-      final name = item['product_name'] ?? 'Produk';
-      final quantity = item['quantity'] ?? 0;
-      return '$name ($quantity)';
-    }).join(', ');
-  }
-
-  Widget ringkasan(String judul, int jumlah) {
-    return Container(
-      width: double.infinity,
-      color: Colors.white,
-      padding: const EdgeInsets.all(16),
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(judul, style: GoogleFonts.prompt(fontSize: 14)),
-          const SizedBox(height: 6),
-          Text(
-            '$jumlah',
-            style: GoogleFonts.prompt(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
+  Future<void> _detail(StoreOrder order) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => OrderDetailPage(
+          orderId: order.id,
+          role: widget.role,
+          service: _service,
+        ),
       ),
     );
+    if (mounted) await _load();
   }
 
-  Future<void> updateStatus(int orderId, String action) async {
-    try {
-      await _cartApi.updateOrderStatus(
-        orderId: orderId,
-        action: action,
-      );
-
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            action == 'ship'
-                ? 'Pesanan berhasil dikirim.'
-                : 'Pesanan berhasil diselesaikan.',
-          ),
-        ),
-      );
-
-      await loadOrders();
-    } catch (e) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_cartApi.errorMessage(e))),
-      );
-    }
-  }
-
-  Future<void> showOrderDetail(int orderId) async {
-    try {
-      final order = await _cartApi.getOrderDetail(orderId);
-
-      if (!mounted) return;
-
-      final items = order['items'] is List
-          ? order['items'] as List
-          : [];
-
-      showDialog(
-        context: context,
-        builder: (dialogContext) {
-          return AlertDialog(
-            title: Text(
-              'Detail Pesanan #$orderId',
-              style: GoogleFonts.prompt(fontWeight: FontWeight.bold),
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: AppColors.background,
+    bottomNavigationBar: AppBottomNavigationBar(
+      role: widget.role,
+      currentRoute: widget.role == AppUserRole.buyer
+        ? AppRouteNames.purchaseHistory
+        : AppRouteNames.orders,
+      profileLabel: widget.profileLabel,
+      onReselect: _load,
+    ),
+    body: SafeArea(
+      child: DashboardBody<OrderPageData>(
+        loading: _loading,
+        error: _error,
+        data: _data,
+        reload: _load,
+        children: (data) => [
+          Text(
+            widget.role == AppUserRole.buyer
+                ? 'Riwayat Pembelian'
+                : 'Transaksi dan Pesanan',
+            style: const TextStyle(
+              fontFamily: 'ReviewPrompt',
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
             ),
-            content: SingleChildScrollView(
+          ),
+          const SizedBox(height: 14),
+          dashboardMetric('Pesanan Diproses', '${data.summary['diproses']}'),
+          dashboardMetric('Pesanan Dikirim', '${data.summary['dikirim']}'),
+          dashboardMetric('Pesanan Selesai', '${data.summary['selesai']}'),
+          DropdownButtonFormField<String>(
+            isExpanded: true,
+            key: const Key('orders-status'),
+            initialValue: _status ?? 'semua',
+            decoration: const InputDecoration(
+              labelText: 'Filter berdasarkan status',
+              border: OutlineInputBorder(),
+            ),
+            items: const [
+              DropdownMenuItem(value: 'semua', child: Text('Semua status')),
+              DropdownMenuItem(value: 'diproses', child: Text('Diproses')),
+              DropdownMenuItem(value: 'dikirim', child: Text('Dikirim')),
+              DropdownMenuItem(value: 'selesai', child: Text('Selesai')),
+            ],
+            onChanged: (value) {
+              _status = value == 'semua' ? null : value;
+              _load();
+            },
+          ),
+          const SizedBox(height: 14),
+          Text('${data.count} pesanan sesuai filter'),
+          const SizedBox(height: 12),
+          if (_orders.isEmpty) const Text('Belum ada pesanan sesuai filter.'),
+          for (final order in _orders)
+            DashboardCard(
+              title: 'No. Pesanan #${order.id} · ${order.statusLabel}',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Status: ${order['status_display'] ?? order['status'] ?? '-'}',
-                    style: GoogleFonts.prompt(fontSize: 12),
+                    widget.role == AppUserRole.buyer
+                        ? order.storeName
+                        : order.recipient,
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Toko: ${order['store_name'] ?? '-'}',
-                    style: GoogleFonts.prompt(fontSize: 12),
-                  ),
-                  Text(
-                    'Penerima: ${order['recipient_name'] ?? '-'}',
-                    style: GoogleFonts.prompt(fontSize: 12),
-                  ),
-                  Text(
-                    'Alamat: ${order['shipping_address'] ?? '-'}',
-                    style: GoogleFonts.prompt(fontSize: 12),
-                  ),
-                  const Divider(),
-                  Text(
-                    'Produk:',
-                    style: GoogleFonts.prompt(
-                      fontWeight: FontWeight.bold,
+                  const SizedBox(height: 6),
+                  for (final item in order.items)
+                    Text('${item.name} (${item.quantity})'),
+                  const SizedBox(height: 6),
+                  Text('Total: ${dashboardMoney(order.total)}'),
+                  Text(_date(order.createdAt)),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      key: Key('order-detail-${order.id}'),
+                      onPressed: () => _detail(order),
+                      child: const Text('Lihat Detail'),
                     ),
-                  ),
-                  ...items.map((item) {
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Text(
-                        '${item['product_name']} (${item['quantity']}) - ${formatRupiah(item['line_total'])}',
-                        style: GoogleFonts.prompt(fontSize: 12),
-                      ),
-                    );
-                  }),
-                  const Divider(),
-                  Text(
-                    'Total: ${formatRupiah(order['total_price'])}',
-                    style: GoogleFonts.prompt(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    'Pengiriman: ${order['shipping_method_display'] ?? '-'}',
-                    style: GoogleFonts.prompt(fontSize: 12),
-                  ),
-                  Text(
-                    'Pembayaran: ${order['payment_method_display'] ?? '-'}',
-                    style: GoogleFonts.prompt(fontSize: 12),
                   ),
                 ],
               ),
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('Tutup'),
+          if (_moreError != null)
+            Text(_moreError!, textAlign: TextAlign.center),
+          if (data.hasNext)
+            OutlinedButton(
+              key: const Key('orders-more'),
+              onPressed: _loadingMore ? null : () => _load(append: true),
+              child: Text(
+                _loadingMore
+                    ? 'Memuat...'
+                    : _moreError == null
+                    ? 'Muat pesanan lainnya'
+                    : 'Coba lagi',
               ),
-            ],
-          );
-        },
-      );
-    } catch (e) {
-      if (!mounted) return;
+            ),
+        ],
+      ),
+    ),
+  );
+}
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_cartApi.errorMessage(e))),
-      );
+String _date(DateTime value) {
+  final date = value.toLocal();
+  return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+}
+
+class OrderDetailPage extends StatefulWidget {
+  const OrderDetailPage({
+    super.key,
+    required this.orderId,
+    required this.role,
+    required this.service,
+  });
+  final int orderId;
+  final AppUserRole role;
+  final OrderService service;
+  @override
+  State<OrderDetailPage> createState() => _OrderDetailPageState();
+}
+
+class _OrderDetailPageState extends State<OrderDetailPage> {
+  StoreOrder? _order;
+  bool _loading = true, _busy = false;
+  String? _error;
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final order = await widget.service.detail(widget.orderId);
+      if (mounted) setState(() => _order = order);
+    } catch (error) {
+      if (mounted) setState(() => _error = dashboardError(error));
+    } finally {
+      if (mounted) setState(() => _loading = false);
     }
   }
 
-  Widget pesanan(Map<String, dynamic> order) {
-    final id = int.tryParse('${order['id']}') ?? 0;
-    final status = '${order['status'] ?? ''}';
-    final statusDisplay = '${order['status_display'] ?? status}';
-
-    final deskripsi = isSeller
-        ? '${order['recipient_name'] ?? '-'} - ${orderDescription(order)}'
-        : orderDescription(order);
-
-    return Container(
-      width: double.infinity,
-      color: Colors.white,
-      padding: const EdgeInsets.all(16),
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'No. Pesanan #$id',
-                style: GoogleFonts.prompt(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 3,
-                ),
-                decoration: BoxDecoration(
-                  color: statusColor(status),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  statusDisplay,
-                  style: GoogleFonts.prompt(fontSize: 10),
-                ),
-              ),
-            ],
+  void _message(String text) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  Future<void> _change(String action) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: Text(
+            action == 'ship' ? 'Kirim pesanan?' : 'Selesaikan pesanan?',
           ),
-          const SizedBox(height: 8),
-          Text(
-            deskripsi,
-            style: GoogleFonts.prompt(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
+          content: Text(
+            action == 'ship'
+                ? 'Konfirmasi bahwa pesanan sudah dikirim ke pembeli.'
+                : 'Konfirmasi bahwa barang sudah diterima. Pesanan selesai dapat diberi ulasan.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: const Text('Batal'),
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Total: ${formatRupiah(order['total_price'])}',
-            style: GoogleFonts.prompt(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
+            FilledButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: const Text('Konfirmasi'),
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            formatDate(order['created_at']),
-            style: GoogleFonts.prompt(fontSize: 12),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              TextButton(
-                onPressed: () => showOrderDetail(id),
-                child: Text(
-                  'Lihat Detail',
-                  style: GoogleFonts.prompt(
-                    fontSize: 10,
-                    color: const Color(0xFF3F5B4A),
-                  ),
-                ),
-              ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+      final order = await widget.service.changeStatus(widget.orderId, action);
+      if (!mounted) return;
+      setState(() => _order = order);
+      _message('Status pesanan diperbarui.');
+    } catch (error) {
+      if (mounted) _message(dashboardError(error));
+      // Reconcile with server after rejected/stale status transitions.
+      if (mounted) await _load();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
-              if (isSeller && status == 'diproses')
-                ElevatedButton(
-                  onPressed: () => updateStatus(id, 'ship'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF3F5B4A),
-                    foregroundColor: Colors.white,
-                  ),
-                  child: Text(
-                    'Kirim Pesanan',
-                    style: GoogleFonts.prompt(fontSize: 10),
-                  ),
-                ),
-
-              if (!isSeller && status == 'dikirim')
-                ElevatedButton(
-                  onPressed: () => updateStatus(id, 'complete'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF3F5B4A),
-                    foregroundColor: Colors.white,
-                  ),
-                  child: Text(
-                    'Pesanan Diterima',
-                    style: GoogleFonts.prompt(fontSize: 10),
-                  ),
-                ),
-            ],
+  Future<void> _writeReview(OrderLine item) async {
+    if (_busy || item.productId == null) return;
+    setState(() => _busy = true);
+    try {
+      final product = await widget.service.reviewProduct(item.productId!);
+      if (!mounted) return;
+      if (product.id != item.productId ||
+          product.seller == null ||
+          product.seller!.id <= 0) {
+        throw const FormatException('Data produk tidak lengkap.');
+      }
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ReviewFormPage(
+            arguments: ReviewFormArguments(
+              storeId: product.seller!.id,
+              productId: product.id!,
+              productName: product.name,
+              storeName: product.seller!.storeName,
+              productImageUrl: product.imageUrl,
+            ),
+            service: ReviewService(widget.service.client),
           ),
-        ],
-      ),
-    );
+        ),
+      );
+    } catch (error) {
+      if (mounted) _message(dashboardError(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+  Widget build(BuildContext context) => PopScope(
+    canPop: !_busy,
+    child: Scaffold(
       backgroundColor: AppColors.background,
-      bottomNavigationBar: AppBottomNavigationBar(
-        role: widget.role,
-        currentRoute: isSeller
-            ? AppRouteNames.orders
-            : AppRouteNames.purchaseHistory,
-        profileLabel: widget.profileLabel,
-      ),
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: loadOrders,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
-            children: [
-              Text(
-                isSeller ? 'Transaksi dan Pesanan' : 'Riwayat Beli',
-                style: GoogleFonts.changa(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              if (isSeller) ...[
-                ringkasan('Pesanan Baru', getSummary('diproses')),
-                ringkasan('Pesanan Dikirim', getSummary('dikirim')),
-                ringkasan('Pesanan Selesai', getSummary('selesai')),
-              ],
-
-              Container(
-                color: const Color(0xFF3F5B4A),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                margin: const EdgeInsets.only(bottom: 12),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String?>(
-                    value: selectedStatus,
-                    isExpanded: true,
-                    dropdownColor: Colors.white,
-                    hint: Text(
-                      'Filter Berdasarkan Status',
-                      style: GoogleFonts.prompt(
-                        fontSize: 11,
-                        color: Colors.white,
-                      ),
-                    ),
-                    icon: const Icon(
-                      Icons.keyboard_arrow_down,
-                      color: Colors.white,
-                    ),
-                    items: [
-                      DropdownMenuItem<String?>(
-                        value: null,
-                        child: Text('Semua Status',
-                            style: GoogleFonts.prompt(fontSize: 12)),
-                      ),
-                      DropdownMenuItem<String?>(
-                        value: 'diproses',
-                        child: Text('Baru',
-                            style: GoogleFonts.prompt(fontSize: 12)),
-                      ),
-                      DropdownMenuItem<String?>(
-                        value: 'dikirim',
-                        child: Text('Dikirim',
-                            style: GoogleFonts.prompt(fontSize: 12)),
-                      ),
-                      DropdownMenuItem<String?>(
-                        value: 'selesai',
-                        child: Text('Selesai',
-                            style: GoogleFonts.prompt(fontSize: 12)),
-                      ),
-                    ],
-                    onChanged: (value) {
-                      setState(() {
-                        selectedStatus = value;
-                      });
-                      loadOrders();
-                    },
-                  ),
-                ),
-              ),
-
-              if (isLoading)
-                const Padding(
-                  padding: EdgeInsets.all(30),
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              else if (error != null)
-                Center(
-                  child: Column(
-                    children: [
-                      Text(
-                        'Gagal memuat pesanan:\n$error',
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 10),
-                      ElevatedButton(
-                        onPressed: loadOrders,
-                        child: const Text('Coba Lagi'),
-                      ),
-                    ],
-                  ),
-                )
-              else if (orders.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(30),
-                  child: Center(
-                    child: Text(
-                      'Belum ada pesanan.',
-                      style: GoogleFonts.prompt(fontSize: 12),
-                    ),
-                  ),
-                )
-              else
-                ...orders.map((order) {
-                  return pesanan(
-                    Map<String, dynamic>.from(order),
-                  );
-                }),
-            ],
-          ),
+      appBar: AppBar(
+        title: Text('Pesanan #${widget.orderId}'),
+        leading: BackButton(
+          onPressed: _busy ? null : () => Navigator.pop(context),
         ),
       ),
-    );
-  }
+      body: SafeArea(
+        child: DashboardBody<StoreOrder>(
+          loading: _loading,
+          error: _error,
+          data: _order,
+          reload: _load,
+          children: (order) => [
+            dashboardMetric('Status Pesanan', order.statusLabel),
+            DashboardCard(
+              title: order.storeName,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(order.recipient),
+                  Text(order.phone),
+                  Text(order.address),
+                  Text('Pengiriman: ${order.shipping}'),
+                  Text('Pembayaran: ${order.payment}'),
+                  Text('Tanggal: ${_date(order.createdAt)}'),
+                ],
+              ),
+            ),
+            for (var i = 0; i < order.items.length; i++)
+              DashboardCard(
+                title: order.items[i].name,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${order.items[i].quantity} × ${dashboardMoney(order.items[i].price)}',
+                    ),
+                    Text('Subtotal: ${dashboardMoney(order.items[i].total)}'),
+                    if (widget.role == AppUserRole.buyer &&
+                        order.status == 'selesai')
+                      order.items[i].productId == null
+                          ? const Text(
+                              'Produk sudah dihapus; ulasan baru tidak tersedia.',
+                            )
+                          : TextButton(
+                              key: Key('order-review-$i'),
+                              onPressed: _busy
+                                  ? null
+                                  : () => _writeReview(order.items[i]),
+                              child: const Text('Tulis Ulasan'),
+                            ),
+                  ],
+                ),
+              ),
+            dashboardMetric('Ongkos Kirim', dashboardMoney(order.shippingCost)),
+            dashboardMetric('Total Pesanan', dashboardMoney(order.total)),
+            if (widget.role == AppUserRole.seller && order.status == 'diproses')
+              FilledButton(
+                key: const Key('ship-order'),
+                onPressed: _busy ? null : () => _change('ship'),
+                child: const Text('Tandai Dikirim'),
+              ),
+            if (widget.role == AppUserRole.buyer && order.status == 'dikirim')
+              FilledButton(
+                key: const Key('complete-order'),
+                onPressed: _busy ? null : () => _change('complete'),
+                child: const Text('Pesanan Diterima'),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

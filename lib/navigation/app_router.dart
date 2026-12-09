@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../seller_summary.dart';
+import '../seller_report.dart';
+import '../order_list.dart';
+import 'app_user_role.dart';
+import 'dashboard_route.dart';
+
 import 'package:bhumilestari_mobile/account_settings.dart';
 import 'package:bhumilestari_mobile/chat.dart';
 import 'package:bhumilestari_mobile/menu.dart';
@@ -14,15 +20,16 @@ import 'package:bhumilestari_mobile/reviews/screens/moderation_reports_page.dart
 import 'package:bhumilestari_mobile/user/screens/login.dart';
 import 'package:bhumilestari_mobile/user/screens/register.dart';
 import 'package:bhumilestari_mobile/cart/cart.dart';
-import 'package:bhumilestari_mobile/seller_summary.dart';
-import 'package:bhumilestari_mobile/order_list.dart';
-import 'package:bhumilestari_mobile/navigation/app_user_role.dart';
 
 import 'package:bhumilestari_mobile/produk/screens/produk_verif.dart';
 
 abstract final class AppRouter {
   static final Map<String, WidgetBuilder> routes = {
     AppRouteNames.home: (_) => const OurHomePage(),
+    AppRouteNames.sellerSummary: (_) => DashboardRoute(
+      allowed: const {AppUserRole.seller},
+      builder: (role, label) => RingkasanPage(role: role, profileLabel: label),
+    ),
     AppRouteNames.products: (_) => const ProdukPage(),
     AppRouteNames.productReviews: (context) {
       final product = ModalRoute.of(context)?.settings.arguments;
@@ -67,25 +74,24 @@ abstract final class AppRouter {
     },
     AppRouteNames.legacyProducts: (_) => const ProdukPage(),
     AppRouteNames.cart: (_) => const CartPage(),
-    AppRouteNames.orders: (_) => const PesananPage(
-      role: AppUserRole.seller,
+    AppRouteNames.orders: (_) => DashboardRoute(
+      allowed: const {AppUserRole.buyer, AppUserRole.seller},
+      builder: (role, label) => PesananPage(role: role, profileLabel: label),
     ),
-    AppRouteNames.salesReport: (_) => const FeaturePlaceholderPage(
-      title: 'Laporan Penjualan',
-      description: 'Analitik penjualan seller akan ditampilkan di sini.',
-      icon: Icons.bar_chart_outlined,
+    AppRouteNames.purchaseHistory: (_) => DashboardRoute(
+      allowed: const {AppUserRole.buyer},
+      builder: (role, label) => PesananPage(role: role, profileLabel: label),
     ),
-    AppRouteNames.purchaseHistory: (_) => const PesananPage(
-      role: AppUserRole.buyer,
+    AppRouteNames.salesReport: (_) => DashboardRoute(
+      allowed: const {AppUserRole.seller, AppUserRole.admin},
+      builder: (role, label) => LaporanPage(role: role, profileLabel: label),
     ),
-    AppRouteNames.sellerSummary: (_) => const RingkasanPage(),
     AppRouteNames.chat: (_) => const ChatEntryPage(),
     AppRouteNames.profile: (_) => const FeaturePlaceholderPage(
       title: 'Profil Pengguna',
       description: 'Profil dan pengaturan akun akan ditampilkan di sini.',
       icon: Icons.person_outline,
     ),
-    
     AppRouteNames.accountSettings: (_) => const PengaturanAkunPage(),
     AppRouteNames.login: (_) => const LoginPage(),
     AppRouteNames.register: (_) => const RegisterPage(),
