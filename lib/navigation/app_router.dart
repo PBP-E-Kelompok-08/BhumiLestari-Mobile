@@ -14,6 +14,9 @@ import 'package:bhumilestari_mobile/reviews/screens/moderation_reports_page.dart
 import 'package:bhumilestari_mobile/user/screens/login.dart';
 import 'package:bhumilestari_mobile/user/screens/register.dart';
 import 'package:bhumilestari_mobile/cart/cart.dart';
+import 'package:bhumilestari_mobile/seller_summary.dart';
+import 'package:bhumilestari_mobile/order_list.dart';
+import 'package:bhumilestari_mobile/navigation/app_user_role.dart';
 
 import 'package:bhumilestari_mobile/produk/screens/produk_verif.dart';
 
@@ -64,22 +67,25 @@ abstract final class AppRouter {
     },
     AppRouteNames.legacyProducts: (_) => const ProdukPage(),
     AppRouteNames.cart: (_) => const CartPage(),
-    AppRouteNames.orders: (_) => const FeaturePlaceholderPage(
-      title: 'Pesanan',
-      description: 'Riwayat dan status pesanan akan ditampilkan di sini.',
-      icon: Icons.receipt_long_outlined,
+    AppRouteNames.orders: (_) => const PesananPage(
+      role: AppUserRole.seller,
     ),
     AppRouteNames.salesReport: (_) => const FeaturePlaceholderPage(
       title: 'Laporan Penjualan',
       description: 'Analitik penjualan seller akan ditampilkan di sini.',
       icon: Icons.bar_chart_outlined,
     ),
+    AppRouteNames.purchaseHistory: (_) => const PesananPage(
+      role: AppUserRole.buyer,
+    ),
+    AppRouteNames.sellerSummary: (_) => const RingkasanPage(),
     AppRouteNames.chat: (_) => const ChatEntryPage(),
     AppRouteNames.profile: (_) => const FeaturePlaceholderPage(
       title: 'Profil Pengguna',
       description: 'Profil dan pengaturan akun akan ditampilkan di sini.',
       icon: Icons.person_outline,
     ),
+    
     AppRouteNames.accountSettings: (_) => const PengaturanAkunPage(),
     AppRouteNames.login: (_) => const LoginPage(),
     AppRouteNames.register: (_) => const RegisterPage(),

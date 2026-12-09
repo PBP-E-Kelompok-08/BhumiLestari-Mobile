@@ -15,4 +15,6 @@ abstract final class AppRouteNames {
   static const writeReview = '/reviews/write';
   static const productVerification = '/admin/products';
   static const reviewModeration = '/admin/reviews';
+  static const sellerSummary = '/seller-summary';
+  static const purchaseHistory = '/purchase-history';
 }

@@ -127,14 +127,35 @@ class _CartPageState extends State<CartPage> {
     final oldQuantity = item.quantity;
     final newQuantity = oldQuantity + change;
 
-    if (newQuantity < 1) return;
+    if (newQuantity < 0) return;
+
+    // Jika quantity menjadi 0, hapus item dari keranjang.
+    if (newQuantity == 0) {
+      try {
+        await _cartApi.deleteItem(item.id);
+
+        if (!mounted) return;
+
+        setState(() {
+          items.removeWhere((element) => element.id == item.id);
+        });
+      } catch (e) {
+        if (!mounted) return;
+        _showError(_cartApi.errorMessage(e));
+      }
+
+      return;
+    }
 
     setState(() {
       item.quantity = newQuantity;
     });
 
     try {
-      await _cartApi.updateQuantity(itemId: item.id, quantity: newQuantity);
+      await _cartApi.updateQuantity(
+        itemId: item.id,
+        quantity: newQuantity,
+      );
     } catch (e) {
       if (!mounted) return;
 
@@ -145,12 +166,7 @@ class _CartPageState extends State<CartPage> {
       _showError(_cartApi.errorMessage(e));
     }
   }
-
-  void _showError(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
-  }
-
+  
   Future<void> _goToCheckout() async {
     try {
       await _syncSelection();
@@ -241,6 +257,17 @@ class _CartPageState extends State<CartPage> {
             onIncrease: () => changeQuantity(item, 1),
           );
         },
+      ),
+    );
+  }
+
+  void _showError(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
       ),
     );
   }

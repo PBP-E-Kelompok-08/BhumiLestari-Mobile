@@ -39,7 +39,7 @@ abstract final class AppNavigationConfig {
   static const _purchaseHistory = AppNavigationDestination(
     label: 'Riwayat Beli',
     icon: Icons.receipt_long_outlined,
-    route: AppRouteNames.orders,
+    route: AppRouteNames.purchaseHistory,
   );
   static const _salesReport = AppNavigationDestination(
     label: 'Lap. Penjualan',
