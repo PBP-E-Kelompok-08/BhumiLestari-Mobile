@@ -123,7 +123,6 @@ class _PesananPageState extends State<PesananPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.background,
-
     bottomNavigationBar: AppBottomNavigationBar(
       role: widget.role,
       currentRoute: widget.role == AppUserRole.buyer
@@ -132,7 +131,6 @@ class _PesananPageState extends State<PesananPage> {
       profileLabel: widget.profileLabel,
       onReselect: _load,
     ),
-
     body: SafeArea(
       child: DashboardBody<OrderPageData>(
         loading: _loading,
@@ -150,29 +148,23 @@ class _PesananPageState extends State<PesananPage> {
               fontWeight: FontWeight.w600,
             ),
           ),
-
           const SizedBox(height: 14),
-
           dashboardMetric(
             'Pesanan Diproses',
             '${data.summary['diproses']}',
           ),
-
           dashboardMetric(
             'Pesanan Dikirim',
             '${data.summary['dikirim']}',
           ),
-
           dashboardMetric(
             'Pesanan Selesai',
             '${data.summary['selesai']}',
           ),
-
           DropdownButtonFormField<String>(
             key: const Key('orders-status'),
             initialValue: _status,
             isExpanded: true,
-
             hint: Text(
               'Filter Berdasarkan Status',
               style: GoogleFonts.prompt(
@@ -180,7 +172,6 @@ class _PesananPageState extends State<PesananPage> {
                 fontSize: 14,
               ),
             ),
-
             selectedItemBuilder: (BuildContext context) {
               return [
                 'Semua Status',
@@ -200,7 +191,6 @@ class _PesananPageState extends State<PesananPage> {
                 );
               }).toList();
             },
-
             decoration: const InputDecoration(
               filled: true,
               fillColor: Color(0xFF3F5B4A),
@@ -212,19 +202,15 @@ class _PesananPageState extends State<PesananPage> {
                 vertical: 10,
               ),
             ),
-
             icon: const Icon(
               Icons.keyboard_arrow_down,
               color: Colors.white,
             ),
-
             dropdownColor: Colors.white,
-
             style: GoogleFonts.prompt(
               color: Colors.white,
               fontSize: 14,
             ),
-
             items: [
               DropdownMenuItem<String>(
                 value: null,
@@ -236,7 +222,6 @@ class _PesananPageState extends State<PesananPage> {
                   ),
                 ),
               ),
-
               DropdownMenuItem<String>(
                 value: 'diproses',
                 child: Text(
@@ -247,7 +232,6 @@ class _PesananPageState extends State<PesananPage> {
                   ),
                 ),
               ),
-
               DropdownMenuItem<String>(
                 value: 'dikirim',
                 child: Text(
@@ -258,7 +242,6 @@ class _PesananPageState extends State<PesananPage> {
                   ),
                 ),
               ),
-
               DropdownMenuItem<String>(
                 value: 'selesai',
                 child: Text(
@@ -270,22 +253,16 @@ class _PesananPageState extends State<PesananPage> {
                 ),
               ),
             ],
-
             onChanged: (value) {
               _status = value;
               _load();
             },
           ),
-
           const SizedBox(height: 14),
-
           Text('${data.count} pesanan sesuai filter'),
-
           const SizedBox(height: 12),
-
           if (_orders.isEmpty)
             const Text('Belum ada pesanan sesuai filter.'),
-
           for (final order in _orders)
             DashboardCard(
               title: 'No. Pesanan #${order.id} · ${order.statusLabel}',
@@ -297,18 +274,12 @@ class _PesananPageState extends State<PesananPage> {
                         ? order.storeName
                         : order.recipient,
                   ),
-
                   const SizedBox(height: 6),
-
                   for (final item in order.items)
                     Text('${item.name} (${item.quantity})'),
-
                   const SizedBox(height: 6),
-
                   Text('Total: ${dashboardMoney(order.total)}'),
-
                   Text(_date(order.createdAt)),
-
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
@@ -320,13 +291,11 @@ class _PesananPageState extends State<PesananPage> {
                 ],
               ),
             ),
-
           if (_moreError != null)
             Text(
               _moreError!,
               textAlign: TextAlign.center,
             ),
-
           if (data.hasNext)
             OutlinedButton(
               key: const Key('orders-more'),
@@ -424,38 +393,40 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   Future<void> _change(String action) async {
     if (_busy) return;
 
+    // Dialog ditampilkan sebelum loading dimulai.
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(
+          action == 'ship'
+              ? 'Kirim pesanan?'
+              : 'Selesaikan pesanan?',
+        ),
+        content: Text(
+          action == 'ship'
+              ? 'Konfirmasi bahwa pesanan sudah dikirim ke pembeli.'
+              : 'Konfirmasi bahwa barang sudah diterima. '
+                  'Pesanan selesai dapat diberi ulasan.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('Konfirmasi'),
+          ),
+        ],
+      ),
+    );
+
+    // Tidak mengirim request jika pengguna membatalkan.
+    if (confirmed != true || !mounted) return;
+
     setState(() => _busy = true);
 
     try {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (dialog) => AlertDialog(
-          title: Text(
-            action == 'ship'
-                ? 'Kirim pesanan?'
-                : 'Selesaikan pesanan?',
-          ),
-          content: Text(
-            action == 'ship'
-                ? 'Konfirmasi bahwa pesanan sudah dikirim ke pembeli.'
-                : 'Konfirmasi bahwa barang sudah diterima. '
-                    'Pesanan selesai dapat diberi ulasan.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialog, false),
-              child: const Text('Batal'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialog, true),
-              child: const Text('Konfirmasi'),
-            ),
-          ],
-        ),
-      );
-
-      if (confirmed != true || !mounted) return;
-
       final order = await widget.service.changeStatus(
         widget.orderId,
         action,
@@ -465,10 +436,12 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
 
       setState(() => _order = order);
 
-      _message('Status pesanan berhasil diperbarui.');
+      _message('Status pesanan diperbarui.');
     } catch (error) {
       if (mounted) {
         _message(dashboardError(error));
+
+        // Sinkronisasi ulang dengan status resmi server.
         await _load();
       }
     } finally {
@@ -549,9 +522,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
               color: const Color(0xFF1A2F35),
             ),
           ),
-
           const SizedBox(height: 5),
-
           child,
         ],
       ),
@@ -575,7 +546,6 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
               ),
             ),
           ),
-
           Expanded(
             flex: 6,
             child: Text(
@@ -609,33 +579,26 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                   'Nama Barang',
                   order.items[i].name,
                 ),
-
                 _infoRow(
                   'Jumlah',
                   '${order.items[i].quantity} buah',
                 ),
-
                 _infoRow(
                   'Harga',
                   dashboardMoney(order.items[i].price),
                 ),
-
                 _infoRow(
                   'Subtotal',
                   dashboardMoney(order.items[i].total),
                 ),
-
                 if (i != order.items.length - 1)
                   const Divider(height: 12),
               ],
-
               _infoRow(
                 'Ongkir',
                 dashboardMoney(order.shippingCost),
               ),
-
               const Divider(color: Color(0xFFE0E0E0)),
-
               Text(
                 'Total : ${dashboardMoney(order.total)}',
                 style: GoogleFonts.changa(
@@ -681,7 +644,6 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 'Metode Pembayaran',
                 order.payment,
               ),
-
               _infoRow(
                 'Status Pembayaran',
                 'Belum tersedia',
@@ -700,7 +662,6 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 'Status Pesanan',
                 order.statusLabel,
               ),
-
               const SizedBox(height: 8),
 
               // Aksi Seller.
@@ -774,7 +735,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                     alignment: Alignment.centerRight,
                     child: order.items[i].productId == null
                         ? const Text(
-                            'Produk sudah dihapus; ulasan tidak tersedia.',
+                            'Produk sudah dihapus; ulasan baru tidak tersedia.',
                             style: TextStyle(fontSize: 10),
                           )
                         : TextButton(
@@ -801,7 +762,6 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
       canPop: !_busy,
       child: Scaffold(
         backgroundColor: const Color(0xFFE9F3CF),
-
         bottomNavigationBar: AppBottomNavigationBar(
           role: widget.role,
           currentRoute: widget.role == AppUserRole.buyer
@@ -809,7 +769,6 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
               : AppRouteNames.orders,
           profileLabel: widget.profileLabel,
         ),
-
         body: SafeArea(
           child: Column(
             children: [
@@ -827,7 +786,6 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                           : () => Navigator.pop(context),
                       icon: const Icon(Icons.arrow_back),
                     ),
-
                     Expanded(
                       child: Text(
                         'Detail Pesanan #${widget.orderId}',
@@ -854,7 +812,6 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(_error!),
-
                                 TextButton(
                                   onPressed: _load,
                                   child: const Text('Coba Lagi'),
