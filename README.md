@@ -195,6 +195,13 @@ Rangkuman penggunaan AI dapat dilihat di link berikut:
 </ul>
 </div>
 
+### AI Disclosure Modul Chat - Alfarrel Ersya Balawa
+
+AI yang digunakan adalah Gemini dan AI Overview Google Search. Tujuan penggunaannya adalah untuk membantu menyusun dokumentasi endpoint DRF modul Chat dan membantu implementasi modul Chat berbasis Flutter. Selain itu, AI juga digunakan sebagai rekan diskusi, debugging, audit integrasi backend Django, dan penyusunan unit dan widget test.
+
+Strategi prompt yang digunakan adalah dengan tidak langsung mengcopy paste hasil dari AI sehingga kode yang diberikan oleh AI dapat dipelajari secara efektif, dan ditinjau secara detail. Strategi ini saya terapkan pada kode yang menurut saya tidak umum dan ilmunya cukup bernilai untuk menghabiskan waktu mengetik secara manual, sehingga ada beberapa bagian yang tidak menggunakan strategi tersebut.
+
+https://share.gemini.google/3D83wYnza5YD
 </div>
 </div>
 
