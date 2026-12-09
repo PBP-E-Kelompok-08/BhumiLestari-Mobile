@@ -166,7 +166,7 @@ class _CartPageState extends State<CartPage> {
       _showError(_cartApi.errorMessage(e));
     }
   }
-  
+
   Future<void> _goToCheckout() async {
     try {
       await _syncSelection();
