@@ -145,7 +145,7 @@ Konfigurasi Bitrise dan cara menghubungkan repo tersedia di
 GitHub untuk commit `main` yang sama berhasil.
 
 ## Tautan APK & Video Promo
-- https://app.bitrise.io/app/6227cd84-635c-46ed-b0da-f2e8a57b24e8/installable-artifacts/bda98ed9efbef058
+- https://app.bitrise.io/app/6227cd84-635c-46ed-b0da-f2e8a57b24e8/installable-artifacts/bda98ed9efbef058/public-install-page/63d0c95fe2d94fbe4409f582f115f11c
 - https://drive.google.com/file/d/1CU2LzJYUE0kouDhcLeNLfJvTlYyyj81m/view?usp=sharing
 
 
