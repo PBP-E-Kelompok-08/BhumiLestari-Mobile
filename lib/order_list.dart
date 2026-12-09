@@ -101,7 +101,9 @@ class _PesananPageState extends State<PesananPage> {
     backgroundColor: AppColors.background,
     bottomNavigationBar: AppBottomNavigationBar(
       role: widget.role,
-      currentRoute: AppRouteNames.orders,
+      currentRoute: widget.role == AppUserRole.buyer
+        ? AppRouteNames.purchaseHistory
+        : AppRouteNames.orders,
       profileLabel: widget.profileLabel,
       onReselect: _load,
     ),
