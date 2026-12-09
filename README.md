@@ -164,6 +164,7 @@ Pada saat saya bertanya tentang bagaimana cara mengubah layout website di Figma 
 Untuk selengkapnya dapat dilihat di link berikut:
 
 https://claude.ai/share/201294cc-bcf2-42ad-85d2-1e20956de8e3
+
 https://claude.ai/share/f5d5de8d-7c37-4c97-9315-85aaecd0f62a
 
 NB: Saat mencari informasi di Google, kadang saya juga bertanya ke mode AI, namun sepertinya hal tersebut tidak dapat terdokumentasi.
