@@ -41,8 +41,8 @@ class _PengaturanAkunPageState extends State<PengaturanAkunPage> {
   );
 
   bool get _isSeller => _user['is_seller'] == true;
-  String get _currentName =>
-      '${_user['current_name'] ?? ''}'.trim().isNotEmpty
+  bool get _isAdmin => _user['role'] == 'admin';
+  String get _currentName => '${_user['current_name'] ?? ''}'.trim().isNotEmpty
       ? '${_user['current_name']}'.trim()
       : '${_user['username'] ?? ''}';
 
@@ -103,9 +103,8 @@ class _PengaturanAkunPageState extends State<PengaturanAkunPage> {
     await UserSession.clearLocal();
     if (!mounted) return;
     final messenger = ScaffoldMessenger.of(context);
-    Navigator.of(
-      context,
-    ).pushNamedAndRemoveUntil(AppRouteNames.login, (route) => false);
+    Navigator.of(context)
+        .pushNamedAndRemoveUntil(AppRouteNames.login, (route) => false);
     messenger.showSnackBar(
       SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
     );
@@ -155,10 +154,8 @@ class _PengaturanAkunPageState extends State<PengaturanAkunPage> {
     final message = await showDialog<String>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => _AddPaymentDialog(
-        service: _service,
-        providers: _payments.providers,
-      ),
+      builder: (_) =>
+          _AddPaymentDialog(service: _service, providers: _payments.providers),
     );
     if (message == null || !mounted) return;
     _snack(message);
@@ -276,8 +273,7 @@ class _PengaturanAkunPageState extends State<PengaturanAkunPage> {
           _buildAccountInfo(),
           const SizedBox(height: 16),
           _buildPasswordCard(),
-          const SizedBox(height: 16),
-          _buildPaymentCard(),
+          if (!_isAdmin) ...[const SizedBox(height: 16), _buildPaymentCard()],
         ],
       ),
     );
@@ -345,11 +341,12 @@ class _PengaturanAkunPageState extends State<PengaturanAkunPage> {
         runSpacing: 8,
         children: [
           _ActionButton(label: 'Edit Profile', onPressed: _openEditProfile),
-          _ActionButton(
-            label: 'Hapus Akun',
-            color: AppColors.darkRed,
-            onPressed: _openDeleteAccount,
-          ),
+          if (!_isAdmin)
+            _ActionButton(
+              label: 'Hapus Akun',
+              color: AppColors.darkRed,
+              onPressed: _openDeleteAccount,
+            ),
         ],
       ),
     ]);
@@ -844,8 +841,7 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
     style: GoogleFonts.prompt(fontSize: 12),
     decoration: _fieldDecoration(),
     validator:
-        validator ??
-        (value) => (value ?? '').isEmpty ? 'Wajib diisi.' : null,
+        validator ?? (value) => (value ?? '').isEmpty ? 'Wajib diisi.' : null,
   );
 
   @override

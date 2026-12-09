@@ -44,8 +44,14 @@ class _LoginPageState extends State<LoginPage> {
           session.user['full_name'] ??
           session.user['username'] ??
           '';
+          
+      final isAdmin = session.user['role'] == 'admin';
       Navigator.pushNamedAndRemoveUntil(
-          context, AppRouteNames.products, (route) => false);
+          context,
+          isAdmin
+              ? AppRouteNames.productVerification
+              : AppRouteNames.products,
+          (route) => false);
       showAuthSnack(context, 'Selamat datang, $name!');
     } catch (e) {
       if (!mounted) return;
