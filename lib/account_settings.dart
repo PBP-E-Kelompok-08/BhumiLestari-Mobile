@@ -42,6 +42,7 @@ class _PengaturanAkunPageState extends State<PengaturanAkunPage> {
   );
 
   bool get _isSeller => _user['is_seller'] == true;
+  bool get _isAdmin => _user['role'] == 'admin';
   String get _currentName => '${_user['current_name'] ?? ''}'.trim().isNotEmpty
       ? '${_user['current_name']}'.trim()
       : '${_user['username'] ?? ''}';
@@ -273,8 +274,7 @@ class _PengaturanAkunPageState extends State<PengaturanAkunPage> {
           _buildAccountInfo(),
           const SizedBox(height: 16),
           _buildPasswordCard(),
-          const SizedBox(height: 16),
-          _buildPaymentCard(),
+          if (!_isAdmin) ...[const SizedBox(height: 16), _buildPaymentCard()],
         ],
       ),
     );
@@ -342,11 +342,12 @@ class _PengaturanAkunPageState extends State<PengaturanAkunPage> {
         runSpacing: 8,
         children: [
           _ActionButton(label: 'Edit Profile', onPressed: _openEditProfile),
-          _ActionButton(
-            label: 'Hapus Akun',
-            color: AppColors.darkRed,
-            onPressed: _openDeleteAccount,
-          ),
+          if (!_isAdmin)
+            _ActionButton(
+              label: 'Hapus Akun',
+              color: AppColors.darkRed,
+              onPressed: _openDeleteAccount,
+            ),
         ],
       ),
     ]);
