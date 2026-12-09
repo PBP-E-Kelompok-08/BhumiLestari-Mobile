@@ -28,7 +28,9 @@ Pengujian ini tidak mengubah akun, password, pesanan, atau database PWS.
 
 Flutter: code generation berhasil, analyzer bersih, dan seluruh **189 tes lulus**.
 Lockfile diselaraskan dengan dependency tes bawaan Flutter 3.47.9 yang dipakai CI.
-Hasil build APK dicatat terpisah setelah percobaan build release selesai.
+Percobaan build release lokal dihentikan karena tidak menghasilkan keluaran
+atau APK baru. Artefak APK yang lebih lama tidak dipakai sebagai bukti build ini.
+Build APK terbaru dan CI pada commit integrasi belum terverifikasi.
 Screenshot golden diperbarui hanya untuk perubahan format rating yang diminta.
 Direktori `test/reviews/failures/` adalah artefak diagnosis lama dan tidak
 disertakan dalam commit.
@@ -44,3 +46,12 @@ disertakan dalam commit.
 
 Signing APK masih mengikuti konfigurasi proyek saat ini. Pengujian otomatis dan
 build yang berhasil tidak menggantikan uji alur akun nyata pada APK terbaru.
+
+## Status pengiriman
+
+Perubahan mobile dan backend telah di-commit lokal. Push dari lingkungan agen
+gagal karena Git Credential Manager Windows mengembalikan `Access is denied`
+saat membaca login tersimpan; tidak ada kredensial yang dicetak atau diubah.
+Script lokal `Documents/Codex/publish-bhumi.ps1` disiapkan untuk dijalankan dari
+terminal pribadi: push kedua branch dan buat draft PR melalui login Git yang
+sudah tersedia. Sampai script berhasil, perubahan ini belum ada di remote.
