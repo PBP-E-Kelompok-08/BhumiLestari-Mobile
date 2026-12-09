@@ -104,12 +104,10 @@ class _BuyerChatListPageState extends State<BuyerChatListPage> {
     try {
       final user = UserSession.user ?? await UserSession.currentUser();
       if (!mounted || user == null) return;
-      final name = (user['current_name'] ??
-              user['full_name'] ??
-              user['username'] ??
-              '')
-          .toString()
-          .trim();
+      final name =
+          (user['current_name'] ?? user['full_name'] ?? user['username'] ?? '')
+              .toString()
+              .trim();
       if (name.isNotEmpty) {
         setState(() => _resolvedBuyerName = name);
       }

@@ -9,6 +9,7 @@ class BroadcastChannel {
     this.description = '',
     this.sellerEmail = '',
     this.storeName = '',
+    this.logoUrl = '',
     this.followersCount = 0,
     this.isArchived = false,
     this.isOwner = false,
@@ -24,6 +25,7 @@ class BroadcastChannel {
       description: ChatJson.asString(json['description']),
       sellerEmail: ChatJson.asString(json['seller_email']),
       storeName: ChatJson.asString(json['store_name']),
+      logoUrl: ChatJson.asString(json['logo_url']),
       followersCount: ChatJson.asInt(json['followers_count']),
       isArchived: ChatJson.asBool(json['is_archived']),
       isOwner: ChatJson.asBool(json['is_owner']),
@@ -38,6 +40,7 @@ class BroadcastChannel {
   final String description;
   final String sellerEmail;
   final String storeName;
+  final String logoUrl;
   final int followersCount;
   final bool isArchived;
   final bool isOwner;
@@ -57,6 +60,7 @@ class BroadcastChannel {
       description: description,
       sellerEmail: sellerEmail,
       storeName: storeName,
+      logoUrl: logoUrl,
       followersCount: followersCount ?? this.followersCount,
       isArchived: isArchived ?? this.isArchived,
       isOwner: isOwner,
@@ -109,12 +113,12 @@ class BroadcastChannelListResult {
       myChannel: myChannelRaw is Map
           ? BroadcastChannel.fromJson(ChatJson.asMap(myChannelRaw))
           : null,
-      otherChannels: ChatJson.asMapList(
-        json['other_channels'],
-      ).map(BroadcastChannel.fromJson).toList(growable: false),
-      channels: ChatJson.asMapList(
-        json['channels'],
-      ).map(BroadcastChannel.fromJson).toList(growable: false),
+      otherChannels: ChatJson.asMapList(json['other_channels'])
+          .map(BroadcastChannel.fromJson)
+          .toList(growable: false),
+      channels: ChatJson.asMapList(json['channels'])
+          .map(BroadcastChannel.fromJson)
+          .toList(growable: false),
     );
   }
 
@@ -133,9 +137,9 @@ class BroadcastMessagesResult {
   });
 
   factory BroadcastMessagesResult.fromJson(Map<String, dynamic> json) {
-    final parsed = ChatJson.asMapList(
-      json['messages'],
-    ).map(BroadcastMessage.fromJson).toList();
+    final parsed = ChatJson.asMapList(json['messages'])
+        .map(BroadcastMessage.fromJson)
+        .toList();
     // Backend memakai ordering `-created_at`; urutkan kronologis untuk tampilan chat.
     parsed.sort((a, b) {
       final timeA = a.createdAt;

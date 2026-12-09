@@ -68,7 +68,8 @@ class _ChatEntryPageState extends State<ChatEntryPage> {
 
     Map<String, dynamic>? loadedUser;
     try {
-      loadedUser = await (widget.userLoader?.call() ?? UserSession.currentUser());
+      loadedUser =
+          await (widget.userLoader?.call() ?? UserSession.currentUser());
     } catch (_) {
       loadedUser = null;
     }
@@ -172,8 +173,7 @@ class ChatGuestView extends StatelessWidget {
             child: ChatStateMessage(
               icon: Icons.chat_bubble_outline_rounded,
               title: 'Masuk untuk Menggunakan Chat',
-              description:
-                  'Silakan login sebagai Pembeli atau Penjual untuk mengirim pesan, berinteraksi dengan Bot AI, dan mengikuti Channel Toko.',
+              description: 'Silakan login sebagai Pembeli atau Penjual untuk mengirim pesan, berinteraksi dengan Bot AI, dan mengikuti Channel Toko.',
               actionLabel: 'Masuk ke Akun',
               onAction: () async {
                 await Navigator.of(context).pushNamed(AppRouteNames.login);
@@ -211,14 +211,12 @@ class ChatAdminRestrictedView extends StatelessWidget {
             child: ChatStateMessage(
               icon: Icons.admin_panel_settings_outlined,
               title: 'Fitur Chat Khusus Pembeli & Penjual',
-              description:
-                  'Akun Admin tidak memiliki kotak masuk percakapan langsung. Gunakan menu Verifikasi atau Moderasi melalui navigasi di bawah.',
+              description: 'Akun Admin tidak memiliki kotak masuk percakapan langsung. Gunakan menu Verifikasi atau Moderasi melalui navigasi di bawah.',
               actionLabel: 'Kembali ke Beranda',
               onAction: () {
-                Navigator.of(context).pushNamedAndRemoveUntil(
-                  AppRouteNames.home,
-                  (route) => false,
-                );
+                Navigator.of(
+                  context,
+                ).pushNamedAndRemoveUntil(AppRouteNames.home, (route) => false);
               },
             ),
           ),

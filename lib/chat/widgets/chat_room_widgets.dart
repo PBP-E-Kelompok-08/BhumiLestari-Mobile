@@ -47,12 +47,14 @@ class ChatRoomAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.subtitle,
     this.actions = const [],
     this.bottom,
+    this.avatarUrl,
   });
 
   final String title;
   final String subtitle;
   final List<Widget> actions;
   final PreferredSizeWidget? bottom;
+  final String? avatarUrl;
 
   @override
   Size get preferredSize =>
@@ -76,7 +78,7 @@ class ChatRoomAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       title: Row(
         children: [
-          const ChatAvatarCircle(radius: 19),
+          ChatAvatarCircle(radius: 19, imageUrl: avatarUrl),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

@@ -298,7 +298,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Selamat datang, Toko API!'), findsOneWidget);
     expect(find.text('Rp. 170.000'), findsOneWidget);
-    await scrollTo(tester, find.text('4.7 / 5 · 3 ulasan'));
+    await scrollTo(tester, find.text('4.7 / 5.0 · 3 ulasan'));
     expect(find.text('Toko Eco Friendly'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -383,7 +383,7 @@ void main() {
         await tester.tap(find.text('7 hari terakhir').last);
         await tester.pumpAndSettle();
         expect(find.text('Rp. 30.000'), findsOneWidget);
-        await scrollTo(tester, find.text('Rata-rata Rating: 4.7 / 5'));
+        await scrollTo(tester, find.text('Rata-rata Rating: 4.7 / 5.0'));
         expect(queries, ['bulanan', 'mingguan']);
         expect(
           find.text(
@@ -404,6 +404,15 @@ void main() {
       var fail = true;
       final service = OrderService(
         api((request) async {
+          if (request.url.path.contains('/products/')) {
+            return response({
+              'product': {
+                'id': 'product-id',
+                'name': 'Tas API',
+                'image_url': '',
+              },
+            });
+          }
           final query = request.url.queryParameters;
           queries.add(query);
           if (query['page'] == '2') {

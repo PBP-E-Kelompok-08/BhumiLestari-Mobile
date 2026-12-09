@@ -2,20 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:bhumilestari_mobile/chat/theme/chat_palette.dart';
 
+import '../../user/widgets/user_avatar.dart';
+
 /// Avatar lingkaran abu-abu khas desain BhumiLestari.
 class ChatAvatarCircle extends StatelessWidget {
   const ChatAvatarCircle({
     super.key,
     required this.radius,
     this.initial,
+    this.imageUrl,
   });
 
   final double radius;
   final String? initial;
+  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
     final cleanInitial = initial?.trim();
+    if (imageUrl?.trim().isNotEmpty == true) {
+      return UserAvatar(url: imageUrl, size: radius * 2);
+    }
     return CircleAvatar(
       radius: radius,
       backgroundColor: ChatPalette.avatarBackground,
@@ -49,6 +56,7 @@ class ChatConversationListTile extends StatelessWidget {
     this.isArchived = false,
     this.badgeText,
     this.onToggleArchive,
+    this.avatarUrl,
   });
 
   final String title;
@@ -59,6 +67,7 @@ class ChatConversationListTile extends StatelessWidget {
   final bool isArchived;
   final String? badgeText;
   final VoidCallback? onToggleArchive;
+  final String? avatarUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +88,7 @@ class ChatConversationListTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const ChatAvatarCircle(radius: 20),
+            ChatAvatarCircle(radius: 20, imageUrl: avatarUrl),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -99,7 +108,8 @@ class ChatConversationListTile extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (badgeText != null && badgeText!.trim().isNotEmpty) ...[
+                      if (badgeText != null &&
+                          badgeText!.trim().isNotEmpty) ...[
                         const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(

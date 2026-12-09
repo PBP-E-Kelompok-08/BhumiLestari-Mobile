@@ -12,8 +12,9 @@ class ChatSellerOption {
   factory ChatSellerOption.fromJson(Map<String, dynamic> json) {
     final storeName = ChatJson.asString(json['store_name']);
     final rawInitial = ChatJson.asString(json['initial']);
-    final fallbackInitial =
-        storeName.isNotEmpty ? storeName[0].toUpperCase() : 'T';
+    final fallbackInitial = storeName.isNotEmpty
+        ? storeName[0].toUpperCase()
+        : 'T';
     return ChatSellerOption(
       id: ChatJson.asInt(json['id']),
       storeName: storeName,

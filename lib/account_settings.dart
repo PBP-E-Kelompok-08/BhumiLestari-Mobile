@@ -13,6 +13,7 @@ import 'package:bhumilestari_mobile/theme/app_color.dart';
 import 'package:bhumilestari_mobile/user/account_service.dart';
 import 'package:bhumilestari_mobile/user/user_session.dart';
 import 'package:bhumilestari_mobile/widgets/app_bottom_navigation.dart';
+import 'user/widgets/user_avatar.dart';
 
 // Batas yang sama dengan validasi Django (forms.py & serializers.py).
 // Server tetap memvalidasi ulang; cek di sini hanya supaya user cepat tahu.
@@ -41,8 +42,7 @@ class _PengaturanAkunPageState extends State<PengaturanAkunPage> {
   );
 
   bool get _isSeller => _user['is_seller'] == true;
-  String get _currentName =>
-      '${_user['current_name'] ?? ''}'.trim().isNotEmpty
+  String get _currentName => '${_user['current_name'] ?? ''}'.trim().isNotEmpty
       ? '${_user['current_name']}'.trim()
       : '${_user['username'] ?? ''}';
 
@@ -103,9 +103,8 @@ class _PengaturanAkunPageState extends State<PengaturanAkunPage> {
     await UserSession.clearLocal();
     if (!mounted) return;
     final messenger = ScaffoldMessenger.of(context);
-    Navigator.of(
-      context,
-    ).pushNamedAndRemoveUntil(AppRouteNames.login, (route) => false);
+    Navigator.of(context)
+        .pushNamedAndRemoveUntil(AppRouteNames.login, (route) => false);
     messenger.showSnackBar(
       SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
     );
@@ -155,10 +154,8 @@ class _PengaturanAkunPageState extends State<PengaturanAkunPage> {
     final message = await showDialog<String>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => _AddPaymentDialog(
-        service: _service,
-        providers: _payments.providers,
-      ),
+      builder: (_) =>
+          _AddPaymentDialog(service: _service, providers: _payments.providers),
     );
     if (message == null || !mounted) return;
     _snack(message);
@@ -326,7 +323,7 @@ class _PengaturanAkunPageState extends State<PengaturanAkunPage> {
     return _card([
       Text('Informasi Akun', style: _titleStyle),
       const SizedBox(height: 12),
-      _Avatar(url: _user['logo_url'] as String?),
+      UserAvatar(size: 60, url: _user['logo_url'] as String?),
       _infoRow(_isSeller ? 'Nama Toko' : 'Nama Lengkap', _currentName),
       _infoRow('Email Akun', '${_user['masked_email'] ?? ''}'),
       _infoRow(
@@ -461,39 +458,6 @@ class _ActionButton extends StatelessWidget {
               ),
             )
           : Text(label, style: GoogleFonts.prompt(fontSize: 12)),
-    );
-  }
-}
-
-class _Avatar extends StatelessWidget {
-  const _Avatar({this.url, this.bytes});
-
-  final String? url;
-  final Uint8List? bytes;
-
-  @override
-  Widget build(BuildContext context) {
-    final placeholder = Icon(
-      Icons.person,
-      size: 40,
-      color: Colors.grey.shade600,
-    );
-    Widget? image;
-    if (bytes != null) {
-      image = Image.memory(bytes!, fit: BoxFit.cover);
-    } else if (url != null && url!.isNotEmpty) {
-      image = Image.network(
-        url!,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => placeholder,
-      );
-    }
-    return CircleAvatar(
-      radius: 30,
-      backgroundColor: Colors.grey.shade300,
-      child: image == null
-          ? placeholder
-          : ClipOval(child: SizedBox(width: 60, height: 60, child: image)),
     );
   }
 }
@@ -711,7 +675,7 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
       children: [
         Row(
           children: [
-            _Avatar(url: widget.logoUrl, bytes: _logoBytes),
+            UserAvatar(size: 60, url: widget.logoUrl, bytes: _logoBytes),
             const SizedBox(width: 16),
             Expanded(
               child: OutlinedButton(
@@ -844,8 +808,7 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
     style: GoogleFonts.prompt(fontSize: 12),
     decoration: _fieldDecoration(),
     validator:
-        validator ??
-        (value) => (value ?? '').isEmpty ? 'Wajib diisi.' : null,
+        validator ?? (value) => (value ?? '').isEmpty ? 'Wajib diisi.' : null,
   );
 
   @override

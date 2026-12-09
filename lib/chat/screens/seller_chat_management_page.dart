@@ -164,7 +164,10 @@ class _SellerChatManagementPageState extends State<SellerChatManagementPage> {
     });
   }
 
-  Future<void> _toggleAutoReply(bool newValue, {bool persistImmediately = false}) async {
+  Future<void> _toggleAutoReply(
+    bool newValue, {
+    bool persistImmediately = false,
+  }) async {
     final previous = _settings;
     setState(() {
       _settings = _settings.copyWith(isAutoReplyEnabled: newValue);
@@ -267,29 +270,33 @@ class _SellerChatManagementPageState extends State<SellerChatManagementPage> {
       context,
       item: item,
       sellerProducts: _sellerProducts,
-      onSave: ({
-        required question,
-        required answer,
-        productId,
-        required productName,
-        required clearProduct,
-      }) async {
-        final updated = await _chatService.updateSellerKnowledge(
-          item.id,
-          question: question,
-          answer: answer,
-          productId: productId,
-          productName: productName,
-          clearProduct: clearProduct,
-        );
-        if (!mounted) return;
-        setState(() {
-          _knowledges = _knowledges
-              .map((k) => k.id == item.id ? updated : k)
-              .toList(growable: false);
-        });
-        showChatToast(context, message: 'Knowledge Q&A berhasil diperbarui.');
-      },
+      onSave:
+          ({
+            required question,
+            required answer,
+            productId,
+            required productName,
+            required clearProduct,
+          }) async {
+            final updated = await _chatService.updateSellerKnowledge(
+              item.id,
+              question: question,
+              answer: answer,
+              productId: productId,
+              productName: productName,
+              clearProduct: clearProduct,
+            );
+            if (!mounted) return;
+            setState(() {
+              _knowledges = _knowledges
+                  .map((k) => k.id == item.id ? updated : k)
+                  .toList(growable: false);
+            });
+            showChatToast(
+              context,
+              message: 'Knowledge Q&A berhasil diperbarui.',
+            );
+          },
     );
   }
 
@@ -526,7 +533,10 @@ class _SellerChatManagementPageState extends State<SellerChatManagementPage> {
         const SizedBox(height: 8),
         TextField(
           controller: _botNameController,
-          style: GoogleFonts.prompt(fontSize: 14, color: ChatPalette.forestText),
+          style: GoogleFonts.prompt(
+            fontSize: 14,
+            color: ChatPalette.forestText,
+          ),
           decoration: _squareWhiteDecoration('Beri nama botmu!'),
         ),
         const SizedBox(height: 16),
@@ -536,7 +546,10 @@ class _SellerChatManagementPageState extends State<SellerChatManagementPage> {
           controller: _welcomeController,
           minLines: 4,
           maxLines: 6,
-          style: GoogleFonts.prompt(fontSize: 13.5, color: ChatPalette.forestText),
+          style: GoogleFonts.prompt(
+            fontSize: 13.5,
+            color: ChatPalette.forestText,
+          ),
           decoration: _squareWhiteDecoration(
             'Isi pesan sambutan saat pembeli mengechat tokomu',
           ),
@@ -581,7 +594,10 @@ class _SellerChatManagementPageState extends State<SellerChatManagementPage> {
           controller: _closedController,
           minLines: 4,
           maxLines: 6,
-          style: GoogleFonts.prompt(fontSize: 13.5, color: ChatPalette.forestText),
+          style: GoogleFonts.prompt(
+            fontSize: 13.5,
+            color: ChatPalette.forestText,
+          ),
           decoration: _squareWhiteDecoration(
             'Isi pesan sambutan saat pembeli mengechat tokomu di luar jam operasional',
           ),
@@ -699,7 +715,10 @@ class _SellerChatManagementPageState extends State<SellerChatManagementPage> {
         TextField(
           controller: _newQuestionController,
           enabled: !_isCreatingKnowledge,
-          style: GoogleFonts.prompt(fontSize: 13, color: ChatPalette.forestText),
+          style: GoogleFonts.prompt(
+            fontSize: 13,
+            color: ChatPalette.forestText,
+          ),
           decoration: _pillWhiteDecoration(
             'Kata Kunci Baru misal: stok, ongkir',
           ),
@@ -708,7 +727,10 @@ class _SellerChatManagementPageState extends State<SellerChatManagementPage> {
         TextField(
           controller: _newAnswerController,
           enabled: !_isCreatingKnowledge,
-          style: GoogleFonts.prompt(fontSize: 13, color: ChatPalette.forestText),
+          style: GoogleFonts.prompt(
+            fontSize: 13,
+            color: ChatPalette.forestText,
+          ),
           decoration: _pillWhiteDecoration('Balasannya'),
         ),
         const SizedBox(height: 16),

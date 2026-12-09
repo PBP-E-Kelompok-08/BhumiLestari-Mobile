@@ -175,20 +175,14 @@ class _BuyerChatRoomPageState extends State<BuyerChatRoomPage>
     try {
       final isAi = _detail?.isAiSession ?? true;
       if (isAi) {
-        final result = await _chatService.sendAiMessage(
-          _activeSessionId,
-          text,
-        );
+        final result = await _chatService.sendAiMessage(_activeSessionId, text);
         if (!mounted) return;
         _messageController.clear();
         if (result.handover &&
             result.directSessionId != null &&
             result.directSessionId!.isNotEmpty) {
           _activeSessionId = result.directSessionId!;
-          showChatToast(
-            context,
-            message: result.noticeMessage ?? result.reply,
-          );
+          showChatToast(context, message: result.noticeMessage ?? result.reply);
         }
       } else {
         await _chatService.sendDirectMessage(_activeSessionId, text);
@@ -422,10 +416,7 @@ class _BuyerChatRoomPageState extends State<BuyerChatRoomPage>
                       : 'Arsipkan Percakapan',
                 ),
               ),
-              const PopupMenuItem(
-                value: 'refresh',
-                child: Text('Muat Ulang'),
-              ),
+              const PopupMenuItem(value: 'refresh', child: Text('Muat Ulang')),
             ],
           ),
         ],
@@ -440,8 +431,9 @@ class _BuyerChatRoomPageState extends State<BuyerChatRoomPage>
               detail: detail,
               isMutating: _isMutatingSession,
               onRemoveProduct: _removeProductContext,
-              onManageProducts:
-                  detail.isResolved ? null : _openProductContextManager,
+              onManageProducts: detail.isResolved
+                  ? null
+                  : _openProductContextManager,
               onRatingTap: _openRatingDialog,
               onSwitchToAiTap: _handleSwitchToAi,
             ),
@@ -475,8 +467,9 @@ class _BuyerChatRoomPageState extends State<BuyerChatRoomPage>
             ChatComposerBar(
               controller: _messageController,
               isSending: _isSending,
-              onAttachmentTap:
-                  detail == null ? null : _openProductContextManager,
+              onAttachmentTap: detail == null
+                  ? null
+                  : _openProductContextManager,
               onSendTap: _handleSend,
             ),
         ],
@@ -514,8 +507,7 @@ class _BuyerChatRoomPageState extends State<BuyerChatRoomPage>
               child: const ChatStateMessage(
                 icon: Icons.forum_outlined,
                 title: 'Belum ada pesan',
-                description:
-                    'Kirim pertanyaan pertama Anda kepada asisten toko atau penjual.',
+                description: 'Kirim pertanyaan pertama Anda kepada asisten toko atau penjual.',
               ),
             ),
           ),
@@ -544,7 +536,8 @@ class _BuyerChatRoomPageState extends State<BuyerChatRoomPage>
         separatorBuilder: (_, _) => const SizedBox(height: 14),
         itemBuilder: (context, index) {
           final msg = messages[index];
-          final showDate = index == 0 ||
+          final showDate =
+              index == 0 ||
               !ChatDateFormatter.isSameLocalDay(
                 messages[index - 1].createdAt,
                 msg.createdAt,
@@ -571,8 +564,9 @@ class _BuyerChatRoomPageState extends State<BuyerChatRoomPage>
                 isOwnMessage: msg.isBuyer,
                 senderDisplayName: senderLabel,
                 showContactSellerButton: index == lastAiIndex,
-                onContactSellerTap:
-                    _isMutatingSession ? null : _handleEscalateToSeller,
+                onContactSellerTap: _isMutatingSession
+                    ? null
+                    : _handleEscalateToSeller,
               ),
             ],
           );

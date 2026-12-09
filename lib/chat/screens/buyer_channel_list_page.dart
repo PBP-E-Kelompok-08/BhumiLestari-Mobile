@@ -1,3 +1,4 @@
+import 'package:bhumilestari_mobile/chat/widgets/channel_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:bhumilestari_mobile/chat/models/broadcast_channel.dart';
 import 'package:bhumilestari_mobile/chat/screens/buyer_channel_room_page.dart';
@@ -56,12 +57,10 @@ class _BuyerChannelListPageState extends State<BuyerChannelListPage> {
     try {
       final user = UserSession.user ?? await UserSession.currentUser();
       if (!mounted || user == null) return;
-      final name = (user['current_name'] ??
-              user['full_name'] ??
-              user['username'] ??
-              '')
-          .toString()
-          .trim();
+      final name =
+          (user['current_name'] ?? user['full_name'] ?? user['username'] ?? '')
+              .toString()
+              .trim();
       if (name.isNotEmpty) {
         setState(() => _resolvedBuyerName = name);
       }
@@ -183,6 +182,7 @@ class _BuyerChannelListPageState extends State<BuyerChannelListPage> {
           final channel = _channels[index];
           return ChatConversationListTile(
             title: channel.name,
+            avatarUrl: channelLogo(channel),
             subtitle:
                 channel.lastMessage?.content ??
                 (channel.description.isNotEmpty

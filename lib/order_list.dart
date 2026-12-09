@@ -4,6 +4,7 @@ import 'dashboard/dashboard_widgets.dart';
 import 'navigation/app_route_names.dart';
 import 'navigation/app_user_role.dart';
 import 'orders/order_service.dart';
+import 'orders/order_product_row.dart';
 import 'reviews/review_service.dart';
 import 'reviews/screens/review_form_page.dart';
 import 'theme/app_color.dart';
@@ -43,6 +44,7 @@ class _PesananPageState extends State<PesananPage> {
       return;
     }
     final request = ++_request;
+    if (!append) _service.refreshProductPhotos();
     final page = append ? _page + 1 : 1;
     setState(() {
       _loading = !append;
@@ -160,7 +162,11 @@ class _PesananPageState extends State<PesananPage> {
                   ),
                   const SizedBox(height: 6),
                   for (final item in order.items)
-                    Text('${item.name} (${item.quantity})'),
+                    OrderProductRow(
+                      item: item,
+                      service: _service,
+                      seller: widget.role == AppUserRole.seller,
+                    ),
                   const SizedBox(height: 6),
                   Text('Total: ${dashboardMoney(order.total)}'),
                   Text(_date(order.createdAt)),
@@ -354,10 +360,12 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '${order.items[i].quantity} × ${dashboardMoney(order.items[i].price)}',
+                    OrderProductRow(
+                      item: order.items[i],
+                      service: widget.service,
+                      seller: widget.role == AppUserRole.seller,
+                      detailed: true,
                     ),
-                    Text('Subtotal: ${dashboardMoney(order.items[i].total)}'),
                     if (widget.role == AppUserRole.buyer &&
                         order.status == 'selesai')
                       order.items[i].productId == null

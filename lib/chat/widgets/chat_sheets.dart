@@ -1,3 +1,5 @@
+import 'package:bhumilestari_mobile/chat/widgets/channel_logo.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -223,7 +225,10 @@ class _SellerSearchSheetState extends State<_SellerSearchSheet> {
           ),
           subtitle: Text(
             seller.email,
-            style: GoogleFonts.prompt(fontSize: 12, color: ChatPalette.forestText),
+            style: GoogleFonts.prompt(
+              fontSize: 12,
+              color: ChatPalette.forestText,
+            ),
           ),
           trailing: isStarting
               ? const SizedBox(
@@ -550,8 +555,8 @@ class _ProductContextSheetState extends State<_ProductContextSheet> {
                                   color: ChatPalette.forestText,
                                 ),
                               ),
-                              subtitle: product.seller?.storeName.isNotEmpty ==
-                                      true
+                              subtitle:
+                                  product.seller?.storeName.isNotEmpty == true
                                   ? Text(
                                       product.seller!.storeName,
                                       style: GoogleFonts.prompt(
@@ -672,9 +677,7 @@ class _ChannelExploreSheetState extends State<_ChannelExploreSheet> {
       setState(() {
         _busyChannelId = null;
         _channels = _channels
-            .map(
-              (c) => c.id == channel.id ? c.copyWith(isAdded: true) : c,
-            )
+            .map((c) => c.id == channel.id ? c.copyWith(isAdded: true) : c)
             .toList(growable: false);
       });
       showChatToast(
@@ -825,7 +828,7 @@ class _ChannelExploreSheetState extends State<_ChannelExploreSheet> {
             children: [
               Row(
                 children: [
-                  const ChatAvatarCircle(radius: 18),
+                  ChatAvatarCircle(radius: 18, imageUrl: channelLogo(channel)),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(

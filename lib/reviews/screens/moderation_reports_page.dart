@@ -4,10 +4,20 @@ import 'package:bhumilestari_mobile/user/user_session.dart';
 
 import '../moderation.dart';
 import '../widgets/review_card.dart';
+import '../../navigation/app_route_names.dart';
+import '../../navigation/app_user_role.dart';
+import '../../widgets/app_bottom_navigation.dart';
 
 class ModerationReportsPage extends StatefulWidget {
-  const ModerationReportsPage({super.key, this.service});
+  const ModerationReportsPage({
+    super.key,
+    this.service,
+    this.showNavigation = false,
+    this.profileLabel = '',
+  });
   final ModerationService? service;
+  final bool showNavigation;
+  final String profileLabel;
   @override
   State<ModerationReportsPage> createState() => _ModerationReportsPageState();
 }
@@ -104,6 +114,17 @@ class _ModerationReportsPageState extends State<ModerationReportsPage> {
     ),
     child: Scaffold(
       backgroundColor: ReviewColors.canvas,
+      bottomNavigationBar: widget.showNavigation
+          ? AbsorbPointer(
+              absorbing: _busy,
+              child: AppBottomNavigationBar(
+                role: AppUserRole.admin,
+                currentRoute: AppRouteNames.reviewModeration,
+                profileLabel: widget.profileLabel,
+                onReselect: _loading ? null : () => _load(),
+              ),
+            )
+          : null,
       appBar: AppBar(
         backgroundColor: ReviewColors.surface,
         foregroundColor: ReviewColors.green,
@@ -146,6 +167,7 @@ class _ModerationReportsPageState extends State<ModerationReportsPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _status,
                     decoration: const InputDecoration(
                       labelText: 'Status laporan',
@@ -258,26 +280,27 @@ class _ModerationReportsPageState extends State<ModerationReportsPage> {
                       ),
                     ),
                   const SizedBox(height: 16),
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    children: [
-                      TextButton(
-                        onPressed: !_busy && _page > 1
-                            ? () => _load(page: _page - 1)
-                            : null,
-                        child: const Text('Sebelumnya'),
-                      ),
-                      Text('Halaman $_page'),
-                      TextButton(
-                        onPressed: !_busy && (_data?.hasNext ?? false)
-                            ? () => _load(page: _page + 1)
-                            : null,
-                        child: const Text('Berikutnya'),
-                      ),
-                    ],
-                  ),
+                  if (_page > 1 || (_data?.hasNext ?? false))
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      children: [
+                        TextButton(
+                          onPressed: !_busy && _page > 1
+                              ? () => _load(page: _page - 1)
+                              : null,
+                          child: const Text('Sebelumnya'),
+                        ),
+                        Text('Halaman $_page'),
+                        TextButton(
+                          onPressed: !_busy && (_data?.hasNext ?? false)
+                              ? () => _load(page: _page + 1)
+                              : null,
+                          child: const Text('Berikutnya'),
+                        ),
+                      ],
+                    ),
                 ],
               ),
             ),

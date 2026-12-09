@@ -22,6 +22,15 @@ Tab Ringkasan seller sekarang memakai route tersendiri. Route awal `/` tetap
 membuka katalog, sehingga klik Ringkasan tidak lagi hanya melakukan pop ke katalog.
 Tab Pesanan dan Laporan Penjualan menyorot destinasi yang benar.
 
+Route moderasi `/admin/reviews` juga memakai pemeriksaan sesi admin dan
+menampilkan navigasi bawah yang sama: Verifikasi, Moderasi, Lap. Penjualan,
+dan Pengguna. Tab Moderasi tetap aktif pada kondisi loading, kosong, dan error.
+Preview moderasi yang dibuka dari peluncur demo tetap berdiri sendiri tanpa
+footer produksi. Pagination hanya tampil jika ada halaman berikut/sebelumnya.
+Regresi navigasi admin diuji saat loading, kosong, error/retry, dan perpindahan
+Laporan → Moderasi berulang. Setelah perbaikan footer, seluruh **171 tes Flutter
+lulus** dan analyzer tetap bersih.
+
 ## Data halaman
 
 - Ringkasan: nama toko, jumlah produk/pesanan, pendapatan bulanan, grafik tujuh
@@ -32,6 +41,9 @@ Tab Pesanan dan Laporan Penjualan menyorot destinasi yang benar.
   mobile tidak menghitung ulang pendapatan atau mengarang angka pengganti.
   Blok ulasan bulanan backend memakai jendela 30 hari, sedangkan penjualan
   bulanan memakai bulan kalender. Integrasi mempertahankan kontrak tersebut.
+- Rata-rata rating di mobile konsisten memakai satu desimal pada kedua sisi,
+  misalnya `4.7 / 5.0`, termasuk ringkasan toko dan tabel laporan. Pilihan rating
+  individual/filter tetap bilangan bulat 1–5.
 - Pesanan: ringkasan status seluruh pesanan milik peran yang login. Label
   "Pesanan Selesai" tidak menyatakan "bulan ini" karena endpoint tidak memberikan
   batas bulanan untuk count ini.
@@ -60,6 +72,23 @@ produk melalui `GET /api/v1/products/<product_id>/`, membaca envelope `data`,
 lalu meneruskan seller ID, nama, dan foto katalog ke `ReviewFormPage`.
 Produk yang sudah dihapus tidak diberi tombol kirim ulasan baru. Backend ulasan
 tetap menentukan kelayakan, duplikasi, dan izin kiriman.
+
+Daftar dan detail pesanan menampilkan foto katalog berdasarkan ID setiap produk.
+Foto merupakan foto katalog terkini, bukan snapshot saat transaksi. Buyer memakai
+detail produk publik; seller memakai detail produk miliknya. Lookup dibagikan
+per ID/peran dalam satu service, sehingga produk berulang tidak diminta ulang.
+Refresh daftar membersihkan cache foto. Foto kosong/gagal atau produk dihapus
+tetap menampilkan ikon pengganti dan informasi transaksi tetap terbaca.
+Ketika item berubah, foto item sebelumnya tidak ditampilkan selama lookup baru.
+
+Menu Pengguna dan Pengaturan Akun memakai `UserAvatar` yang sama dari `logo_url`.
+Hasil edit profil sudah memperbarui cache sesi; menu yang dibuka kembali memakai
+nilai terbaru. Avatar channel kini juga memakai komponen tersebut; kontrak API
+dan kebutuhan pembaruan backend dijelaskan di [CHANNEL_LOGOS.md](CHANNEL_LOGOS.md).
+Setelah tambahan foto pesanan/avatar, seluruh **178 tes Flutter lulus** dan
+analyzer bersih. Tujuh tes foto/avatar mencakup produk berbeda, cache/refresh,
+respons produk yang salah, produk hilang, pergantian item saat loading,
+pembaruan avatar menu, dan fallback gambar.
 
 ## Pemeriksaan
 
