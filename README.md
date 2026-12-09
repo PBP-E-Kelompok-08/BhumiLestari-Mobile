@@ -145,4 +145,40 @@ Konfigurasi Bitrise dan cara menghubungkan repo tersedia di
 GitHub untuk commit `main` yang sama berhasil.
 
 ## Tautan APK
-(INCOMING)
+https://app.bitrise.io/app/6227cd84-635c-46ed-b0da-f2e8a57b24e8/installable-artifacts/bda98ed9efbef058
+
+
+## AI Disclosure
+<div align="justify">
+
+####  AI Disclosure Modul Produk - Regina Gunadi
+AI digunakan sebagai teman diskusi saat pengambilan keputusan desain, tutor serta teman debugging saat ada bagian tertentu atau error yang tidak dipahami.
+Strategi pertanyaan yang diterapkan adalah:
+1. Meminta penjelasan step by step tentang suatu hal atau dalam melakukan suatu hal yang kurang/tidak dipahami
+2. Menjelaskan kondisi yang sedang dialami dan arah keputusan diri sendiri, lalu meminta pengecekan apakah keputusan tersebut tepat atau tidak.
+3. Meminta penjelasan dari error yang muncul dan step by step cara mengatasinya bila error tersebut belum pernah ditemui sebelumnya.
+
+#### Kekurangan AI:
+Pada saat saya bertanya tentang bagaimana cara mengubah layout website di Figma yang belum auto layout menjadi layout mobile, AI memberikan beberapa rekomendasi plugin Figma. Namun saat plugin tersebut digunakan, hasil layout Figma kami menjadi berantakan sehingga pada akhirnya kami harus mengubahnya secara manual.
+
+Untuk selengkapnya dapat dilihat di link berikut:
+
+https://claude.ai/share/201294cc-bcf2-42ad-85d2-1e20956de8e3
+
+https://claude.ai/share/f5d5de8d-7c37-4c97-9315-85aaecd0f62a
+
+NB: Saat mencari informasi di Google, kadang saya juga bertanya ke mode AI, namun sepertinya hal tersebut tidak dapat terdokumentasi.
+
+### AI Disclosure Modul User - Nurfadhil Kurniawan
+<div align="justify">
+Saya menggunakan Claude melalui Claude Code di VS Code untuk membantu mengerjakan modul User pada aplikasi mobile, mencakup halaman login dan register yang terhubung ke API DRF, navigasi setelah login, halaman Pengaturan Akun, serta pengenalan superuser sebagai admin. AI juga saya gunakan sebagai rekan diskusi untuk memahami alur autentikasi berbasis token, konfigurasi CORS, navigasi Flutter, dan perbaikan keamanan data di serializer Django.
+
+Pada tahap awal, sebagian fitur (halaman login/register, CORS, dan Pengaturan Akun) ditulis langsung oleh AI, lalu saya tinjau dan uji melalui unit test serta pengujian manual di Chrome. Pada tahap berikutnya (redirect superuser ke menu admin dan penyesuaian Pengaturan Akun untuk admin), saya menulis kodenya sendiri, sedangkan AI menjelaskan bagian yang perlu diubah beserta alasannya dan memeriksa hasil perubahan saya. Seluruh keputusan fitur dan apa yang dimasukkan ke repositori tetap saya yang menentukan.
+
+Rangkuman penggunaan AI dapat dilihat di link berikut:
+<ul>
+<li>https://claude.ai/artifact/H2xMyP2daK4XgvkcKPpur7</li>
+</ul>
+</div>
+
+</div>
