@@ -50,7 +50,7 @@ class CartItemCard extends StatelessWidget {
           SizedBox(
             height: 39,
             child: Padding(
-              padding: const EdgeInsets.only(left: 37),
+              padding: const EdgeInsets.only(left: 20, right: 16),
               child: Row(
                 children: [
                   _checkbox(),
@@ -58,6 +58,8 @@ class CartItemCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       item.storeName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.prompt(
                         fontSize: 14,
                         fontWeight: FontWeight.w400,
@@ -80,7 +82,7 @@ class CartItemCard extends StatelessWidget {
           SizedBox(
             height: 75,
             child: Padding(
-              padding: const EdgeInsets.only(left: 37, right: 42),
+              padding: const EdgeInsets.only(left: 20, right: 16),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -119,23 +121,32 @@ class CartItemCard extends StatelessWidget {
                           style: GoogleFonts.prompt(fontSize: 11),
                         ),
                         const Spacer(),
-                        Text(
-                          formatRupiah(item.price),
-                          maxLines: 1,
-                          style: GoogleFonts.prompt(fontSize: 14),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            // Harga selalu satu baris. Ukuran font tetap 14;
+                            // hanya mengecil kalau angkanya benar-benar tidak muat.
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  formatRupiah(item.price),
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  style: GoogleFonts.prompt(fontSize: 14),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            CartQuantityControl(
+                              quantity: item.quantity,
+                              onDecrease: onDecrease,
+                              onIncrease: onIncrease,
+                            ),
+                          ],
                         ),
                       ],
-                    ),
-                  ),
-
-                  const SizedBox(width: 8),
-
-                  Align(
-                    alignment: Alignment.bottomCenter,
-                    child: CartQuantityControl(
-                      quantity: item.quantity,
-                      onDecrease: onDecrease,
-                      onIncrease: onIncrease,
                     ),
                   ),
                 ],

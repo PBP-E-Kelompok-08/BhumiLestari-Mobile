@@ -29,7 +29,7 @@ class CartSummary extends StatelessWidget {
       height: 47,
       width: double.infinity,
       color: creamColor,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       child: Row(
         children: [
           SizedBox(
@@ -57,8 +57,14 @@ class CartSummary extends StatelessWidget {
               color: Colors.black,
             ),
           ),
-          const Spacer(),
-          Row(
+          const SizedBox(width: 8),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
@@ -79,7 +85,10 @@ class CartSummary extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(width: 10),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
           SizedBox(
             width: 90,
             height: 32,
