@@ -146,3 +146,29 @@ GitHub untuk commit `main` yang sama berhasil.
 
 ## Tautan APK
 https://app.bitrise.io/app/6227cd84-635c-46ed-b0da-f2e8a57b24e8/installable-artifacts/bda98ed9efbef058
+
+
+## AI Disclosure
+<div align="justify">
+
+####  AI Disclosure Modul Produk - Regina Gunadi
+AI digunakan sebagai teman diskusi saat pengambilan keputusan desain, tutor serta teman debugging saat ada bagian tertentu atau error yang tidak dipahami.
+Strategi pertanyaan yang diterapkan adalah:
+1. Meminta penjelasan step by step tentang suatu hal atau dalam melakukan suatu hal yang kurang/tidak dipahami
+2. Menjelaskan kondisi yang sedang dialami dan arah keputusan diri sendiri, lalu meminta pengecekan apakah keputusan tersebut tepat atau tidak.
+3. Meminta penjelasan dari error yang muncul dan step by step cara mengatasinya bila error tersebut belum pernah ditemui sebelumnya.
+
+#### Kekurangan AI:
+Pada saat saya bertanya tentang bagaimana cara mengubah layout website di Figma yang belum auto layout menjadi layout mobile, AI memberikan beberapa rekomendasi plugin Figma. Namun saat plugin tersebut digunakan, hasil layout Figma kami menjadi berantakan sehingga pada akhirnya kami harus mengubahnya secara manual.
+
+Untuk selengkapnya dapat dilihat di link berikut:
+
+https://claude.ai/share/201294cc-bcf2-42ad-85d2-1e20956de8e3
+https://claude.ai/share/f5d5de8d-7c37-4c97-9315-85aaecd0f62a
+
+NB: Saat mencari informasi di Google, kadang saya juga bertanya ke mode AI, namun sepertinya hal tersebut tidak dapat terdokumentasi.
+
+</div>
+
+
+
