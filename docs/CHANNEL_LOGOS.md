@@ -28,7 +28,8 @@ Perubahan backend ada pada checkout `BhumiLestari`, branch
 dan tes `apps/chat/test_api.py`. Perubahan tersebut perlu di-commit, di-PR,
 di-merge, dan di-deploy ke backend PWS agar logo toko lain tersedia untuk semua
 pengguna. Perubahan Flutter tetap kompatibel jika `logo_url` belum dikirim.
-Belum ada commit, push, atau deployment otomatis untuk perbaikan ini.
+Branch backend dikirim terpisah dari Flutter. Deployment PWS belum dilakukan;
+merge dan deployment backend tetap diperlukan untuk pengguna toko lain.
 
 Setelah Flutter dimuat ulang, buka Chat → Channel → channel toko. Untuk mencoba
 perubahan dari terminal `flutter run`, tekan `R` (hot restart). APK terpasang

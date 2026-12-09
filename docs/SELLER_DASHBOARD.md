@@ -11,6 +11,7 @@ Nama file template Regina tetap dipakai: `seller_summary.dart`,
 | `/seller/summary` | Seller | `GET /api/v1/dashboard/seller/summary/` |
 | `/sales-report` | Seller, admin | `GET /api/v1/dashboard/sales-report/?period=bulanan|mingguan` |
 | `/orders` | Buyer, seller | `GET /api/v1/checkout/orders/?page=1&status=...` |
+| `/purchase-history` | Buyer | API pesanan yang sama; tab Riwayat Beli |
 | Detail dari kartu pesanan | Buyer, seller | `GET /api/v1/checkout/orders/<id>/` |
 
 `DashboardRoute` membaca sesi pengguna sebelum membuka halaman terlindungi.
@@ -21,6 +22,9 @@ API tetap menjadi pemeriksa izin utama. Token disimpan/dikirim melalui
 Tab Ringkasan seller sekarang memakai route tersendiri. Route awal `/` tetap
 membuka katalog, sehingga klik Ringkasan tidak lagi hanya melakukan pop ke katalog.
 Tab Pesanan dan Laporan Penjualan menyorot destinasi yang benar.
+Navigasi buyer memakai `/purchase-history`, sedangkan seller tetap `/orders`.
+Tes navigasi memeriksa destinasi, tab aktif, dan penolakan akses Riwayat Beli
+untuk guest, seller, dan admin.
 
 Route moderasi `/admin/reviews` juga memakai pemeriksaan sesi admin dan
 menampilkan navigasi bawah yang sama: Verifikasi, Moderasi, Lap. Penjualan,
