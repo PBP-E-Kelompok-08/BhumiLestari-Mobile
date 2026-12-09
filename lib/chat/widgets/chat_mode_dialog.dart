@@ -56,10 +56,7 @@ class ChatModeDialog extends StatelessWidget {
                   IconButton(
                     tooltip: 'Tutup',
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(
-                      Icons.close,
-                      color: ChatPalette.darkSage,
-                    ),
+                    icon: const Icon(Icons.close, color: ChatPalette.darkSage),
                   ),
                 ],
               ),
@@ -98,7 +95,8 @@ class ChatModeDialog extends StatelessWidget {
                 _ModeChoiceCard(
                   icon: Icons.smart_toy_outlined,
                   title: 'Managemen Chat',
-                  subtitle: 'Atur sambutan, jam operasional, dan kata kunci bot',
+                  subtitle:
+                      'Atur sambutan, jam operasional, dan kata kunci bot',
                   isActive: activeSection == ChatMenuSection.management,
                   onTap: onSelectManagement!,
                 ),
@@ -147,8 +145,9 @@ class _ModeChoiceCard extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 20,
-                backgroundColor:
-                    isActive ? ChatPalette.darkSage : ChatPalette.canvas,
+                backgroundColor: isActive
+                    ? ChatPalette.darkSage
+                    : ChatPalette.canvas,
                 child: Icon(
                   icon,
                   color: isActive ? Colors.white : ChatPalette.darkSage,

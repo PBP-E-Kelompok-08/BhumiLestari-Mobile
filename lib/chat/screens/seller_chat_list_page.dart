@@ -130,20 +130,22 @@ class _SellerChatListPageState extends State<SellerChatListPage> {
     try {
       final user = UserSession.user ?? await UserSession.currentUser();
       if (!mounted || user == null) return;
-      final store = (user['store_name'] ??
-              user['current_name'] ??
-              user['full_name'] ??
-              user['username'] ??
-              '')
-          .toString()
-          .trim();
-      final label = (user['current_name'] ??
-              user['full_name'] ??
-              user['store_name'] ??
-              user['username'] ??
-              '')
-          .toString()
-          .trim();
+      final store =
+          (user['store_name'] ??
+                  user['current_name'] ??
+                  user['full_name'] ??
+                  user['username'] ??
+                  '')
+              .toString()
+              .trim();
+      final label =
+          (user['current_name'] ??
+                  user['full_name'] ??
+                  user['store_name'] ??
+                  user['username'] ??
+                  '')
+              .toString()
+              .trim();
       setState(() {
         if (store.isNotEmpty) _resolvedStoreName = store;
         if ((_resolvedProfileLabel == null || _resolvedProfileLabel!.isEmpty) &&

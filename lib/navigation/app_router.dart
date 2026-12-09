@@ -96,6 +96,10 @@ abstract final class AppRouter {
     AppRouteNames.login: (_) => const LoginPage(),
     AppRouteNames.register: (_) => const RegisterPage(),
     AppRouteNames.productVerification: (_) => const ProductVerificationPage(),
-    AppRouteNames.reviewModeration: (_) => const ModerationReportsPage(),
+    AppRouteNames.reviewModeration: (_) => DashboardRoute(
+      allowed: const {AppUserRole.admin},
+      builder: (_, label) =>
+          ModerationReportsPage(showNavigation: true, profileLabel: label),
+    ),
   };
 }

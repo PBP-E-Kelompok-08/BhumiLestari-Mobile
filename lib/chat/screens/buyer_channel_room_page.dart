@@ -1,3 +1,4 @@
+import 'package:bhumilestari_mobile/chat/widgets/channel_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:bhumilestari_mobile/chat/models/broadcast_channel.dart';
@@ -135,6 +136,7 @@ class _BuyerChannelRoomPageState extends State<BuyerChannelRoomPage> {
     return Scaffold(
       backgroundColor: ChatPalette.canvas,
       appBar: ChatRoomAppBar(
+        avatarUrl: channelLogo(channel),
         title: title,
         subtitle: '$followers followers',
         actions: [
@@ -183,10 +185,7 @@ class _BuyerChannelRoomPageState extends State<BuyerChannelRoomPage> {
                     channel.isArchived ? 'Batalkan Arsip' : 'Arsipkan Channel',
                   ),
                 ),
-              const PopupMenuItem(
-                value: 'refresh',
-                child: Text('Muat Ulang'),
-              ),
+              const PopupMenuItem(value: 'refresh', child: Text('Muat Ulang')),
             ],
           ),
         ],
@@ -253,8 +252,7 @@ class _BuyerChannelRoomPageState extends State<BuyerChannelRoomPage> {
               child: const ChatStateMessage(
                 icon: Icons.campaign_outlined,
                 title: 'Belum ada pengumuman',
-                description:
-                    'Pesan atau pengumuman dari pemilik channel akan tampil di sini.',
+                description: 'Pesan atau pengumuman dari pemilik channel akan tampil di sini.',
               ),
             ),
           ),
@@ -272,7 +270,8 @@ class _BuyerChannelRoomPageState extends State<BuyerChannelRoomPage> {
         separatorBuilder: (_, _) => const SizedBox(height: 14),
         itemBuilder: (context, index) {
           final msg = messages[index];
-          final showDate = index == 0 ||
+          final showDate =
+              index == 0 ||
               !ChatDateFormatter.isSameLocalDay(
                 messages[index - 1].createdAt,
                 msg.createdAt,

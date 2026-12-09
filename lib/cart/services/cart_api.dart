@@ -5,13 +5,13 @@ import 'package:bhumilestari_mobile/services/api_exception.dart';
 class CartApi {
   final _api = ApiClient();
 
-  // Ambil isi keranjang 
+  // Ambil isi keranjang
   Future<Map<String, dynamic>> getCart() async {
     final response = await _api.getJson(ApiEndpoints.cart, authenticated: true);
     return response is Map<String, dynamic> ? response : {};
   }
 
-  // Tambah item ke keranjang 
+  // Tambah item ke keranjang
   Future<void> addToCart({
     required String productId,
     int quantity = 1,
@@ -40,7 +40,7 @@ class CartApi {
     );
   }
 
-  // Simpan item yang dicentang 
+  // Simpan item yang dicentang
   Future<void> updateSelection(List<int> selectedIds) async {
     await _api.patchJson(
       ApiEndpoints.cartSelection,
@@ -54,7 +54,7 @@ class CartApi {
     await _api.deleteJson(ApiEndpoints.cartItem(itemId));
   }
 
-  // Ambil ringkasan checkout 
+  // Ambil ringkasan checkout
   Future<Map<String, dynamic>> getCheckoutSummary() async {
     final response = await _api.getJson(
       ApiEndpoints.checkoutSummary,
@@ -63,7 +63,7 @@ class CartApi {
     return response is Map<String, dynamic> ? response : {};
   }
 
-  // Buat pesanan baru dari form checkout 
+  // Buat pesanan baru dari form checkout
   Future<Map<String, dynamic>> createOrder(
     Map<String, dynamic> orderData,
   ) async {
@@ -93,7 +93,7 @@ class CartApi {
     return response is Map<String, dynamic> ? response : {};
   }
 
-  // Ambil detail pesanan 
+  // Ambil detail pesanan
   Future<Map<String, dynamic>> getOrderDetail(int orderId) async {
     final response = await _api.getJson(
       ApiEndpoints.order(orderId),

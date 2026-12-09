@@ -146,7 +146,7 @@ class _RingkasanPageState extends State<RingkasanPage> {
         ),
         const SizedBox(height: 6),
         Text(
-          '${data.rating.toStringAsFixed(1)} / 5 · ${data.reviewCount} ulasan',
+          '${data.rating.toStringAsFixed(1)} / 5.0 · ${data.reviewCount} ulasan',
         ),
         TextButton(
           onPressed: () => Navigator.pushNamed(

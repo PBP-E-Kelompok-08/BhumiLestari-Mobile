@@ -63,8 +63,26 @@ class OrderPageData {
 }
 
 class OrderService {
-  const OrderService(this.client);
+  OrderService(this.client);
   final ApiClient client;
+  final _products = <String, Future<Produk>>{};
+  void refreshProductPhotos() => _products.clear();
+
+  Future<Produk> product(String id, {bool seller = false}) =>
+      _products.putIfAbsent('${seller ? 'seller' : 'buyer'}:$id', () async {
+        final data = dashboardMap(
+          await client.getJson(
+            seller ? ApiEndpoints.myProduct(id) : ApiEndpoints.product(id),
+          ),
+        );
+        final product = Produk.fromJson(
+          dashboardMap(data[seller ? 'product' : 'data']),
+        );
+        if (product.id != id) {
+          throw const FormatException('Produk pesanan tidak sesuai.');
+        }
+        return product;
+      });
   Future<OrderPageData> list({String? status, int page = 1}) async =>
       OrderPageData(
         dashboardMap(
@@ -95,9 +113,5 @@ class OrderService {
     );
   }
 
-  Future<Produk> reviewProduct(String id) async => Produk.fromJson(
-    dashboardMap(
-      dashboardMap(await client.getJson(ApiEndpoints.product(id)))['data'],
-    ),
-  );
+  Future<Produk> reviewProduct(String id) => product(id);
 }

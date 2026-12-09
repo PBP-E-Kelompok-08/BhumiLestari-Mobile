@@ -258,10 +258,7 @@ class _SellerChatRoomPageState extends State<SellerChatRoomPage>
                       : 'Arsipkan Percakapan',
                 ),
               ),
-              const PopupMenuItem(
-                value: 'refresh',
-                child: Text('Muat Ulang'),
-              ),
+              const PopupMenuItem(value: 'refresh', child: Text('Muat Ulang')),
             ],
           ),
         ],
@@ -364,14 +361,17 @@ class _SellerChatRoomPageState extends State<SellerChatRoomPage>
         separatorBuilder: (_, _) => const SizedBox(height: 14),
         itemBuilder: (context, index) {
           final msg = messages[index];
-          final showDate = index == 0 ||
+          final showDate =
+              index == 0 ||
               !ChatDateFormatter.isSameLocalDay(
                 messages[index - 1].createdAt,
                 msg.createdAt,
               );
           final senderLabel = msg.isBuyer
               ? detail?.buyer.displayName
-              : (msg.isAi ? detail?.seller.botName : detail?.seller.displayName);
+              : (msg.isAi
+                    ? detail?.seller.botName
+                    : detail?.seller.displayName);
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -14,6 +14,8 @@ import 'package:bhumilestari_mobile/user/account_service.dart';
 import 'package:bhumilestari_mobile/user/user_session.dart';
 import 'package:bhumilestari_mobile/widgets/app_bottom_navigation.dart';
 
+import 'user/widgets/user_avatar.dart';
+
 // Batas yang sama dengan validasi Django (forms.py & serializers.py).
 // Server tetap memvalidasi ulang; cek di sini hanya supaya user cepat tahu.
 const _maxLogoBytes = 2 * 1024 * 1024;
@@ -322,7 +324,7 @@ class _PengaturanAkunPageState extends State<PengaturanAkunPage> {
     return _card([
       Text('Informasi Akun', style: _titleStyle),
       const SizedBox(height: 12),
-      _Avatar(url: _user['logo_url'] as String?),
+      UserAvatar(size: 60, url: _user['logo_url'] as String?),
       _infoRow(_isSeller ? 'Nama Toko' : 'Nama Lengkap', _currentName),
       _infoRow('Email Akun', '${_user['masked_email'] ?? ''}'),
       _infoRow(
@@ -458,39 +460,6 @@ class _ActionButton extends StatelessWidget {
               ),
             )
           : Text(label, style: GoogleFonts.prompt(fontSize: 12)),
-    );
-  }
-}
-
-class _Avatar extends StatelessWidget {
-  const _Avatar({this.url, this.bytes});
-
-  final String? url;
-  final Uint8List? bytes;
-
-  @override
-  Widget build(BuildContext context) {
-    final placeholder = Icon(
-      Icons.person,
-      size: 40,
-      color: Colors.grey.shade600,
-    );
-    Widget? image;
-    if (bytes != null) {
-      image = Image.memory(bytes!, fit: BoxFit.cover);
-    } else if (url != null && url!.isNotEmpty) {
-      image = Image.network(
-        url!,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => placeholder,
-      );
-    }
-    return CircleAvatar(
-      radius: 30,
-      backgroundColor: Colors.grey.shade300,
-      child: image == null
-          ? placeholder
-          : ClipOval(child: SizedBox(width: 60, height: 60, child: image)),
     );
   }
 }
@@ -708,7 +677,7 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
       children: [
         Row(
           children: [
-            _Avatar(url: widget.logoUrl, bytes: _logoBytes),
+            UserAvatar(size: 60, url: widget.logoUrl, bytes: _logoBytes),
             const SizedBox(width: 16),
             Expanded(
               child: OutlinedButton(

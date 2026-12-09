@@ -21,10 +21,7 @@ void showChatToast(
         padding: EdgeInsets.zero,
         duration: const Duration(seconds: 3),
         content: Center(
-          child: ChatToastCard(
-            message: message,
-            isError: isError,
-          ),
+          child: ChatToastCard(message: message, isError: isError),
         ),
       ),
     );
@@ -39,19 +36,14 @@ void showBuyerChatToast(
 
 /// Kartu toast putih dengan garis tepi kiri hijau (sukses) atau merah (gagal).
 class ChatToastCard extends StatelessWidget {
-  const ChatToastCard({
-    super.key,
-    required this.message,
-    this.isError = false,
-  });
+  const ChatToastCard({super.key, required this.message, this.isError = false});
 
   final String message;
   final bool isError;
 
   @override
   Widget build(BuildContext context) {
-    final stripeColor =
-        isError ? ChatPalette.errorRed : ChatPalette.darkSage;
+    final stripeColor = isError ? ChatPalette.errorRed : ChatPalette.darkSage;
 
     return ConstrainedBox(
       constraints: const BoxConstraints(minWidth: 240, maxWidth: 340),

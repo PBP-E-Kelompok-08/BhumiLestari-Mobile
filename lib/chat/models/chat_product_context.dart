@@ -2,10 +2,7 @@ import 'package:bhumilestari_mobile/chat/models/json_parse.dart';
 
 /// Konteks produk yang terlampir pada sesi percakapan AI atau direct chat.
 class ChatProductContext {
-  const ChatProductContext({
-    required this.productId,
-    this.productName = '',
-  });
+  const ChatProductContext({required this.productId, this.productName = ''});
 
   factory ChatProductContext.fromJson(Map<String, dynamic> json) {
     return ChatProductContext(
