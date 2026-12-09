@@ -205,5 +205,35 @@ https://share.gemini.google/3D83wYnza5YD
 </div>
 </div>
 
+### AI Disclosure Modul Ulasan Toko - Sultan Noor Dafiq
+<div align="justify">
+
+Saya menggunakan ChatGPT dan Codex dari OpenAI untuk membantu pengembangan modul Ulasan Toko pada aplikasi mobile BhumiLestari. Penggunaannya mencakup implementasi antarmuka Flutter, integrasi API Django REST Framework, rating dan filter ulasan, unggah serta pratinjau foto dengan fitur zoom, pengelolaan ulasan pembeli, balasan penjual, dan moderasi laporan oleh admin. AI juga membantu penyesuaian navigasi berdasarkan peran, penyusunan pengujian otomatis, debugging, dan dokumentasi modul.
+
+Selain modul utama, AI membantu pekerjaan integrasi yang berkaitan, seperti menghubungkan pesanan selesai dengan penulisan ulasan, mengintegrasikan data ulasan pada ringkasan seller dan laporan penjualan, menampilkan foto produk pesanan serta avatar akun/channel, dan menyiapkan konfigurasi CI, Bitrise, serta identitas aplikasi Android. Pekerjaan ini melengkapi modul yang dikerjakan anggota lain sesuai kebutuhan integrasi tim.
+
+Strategi prompt yang saya gunakan adalah:
+
+1. Menjelaskan perilaku fitur, pembagian akses guest, buyer, seller, dan admin, serta konteks kode dan endpoint yang digunakan.
+2. Memberikan screenshot tampilan atau pesan error, lalu meminta analisis penyebab, penjelasan langkah perbaikan, dan revisi yang sesuai dengan rancangan Figma serta umpan balik saya.
+3. Meminta pemeriksaan integrasi dan pengujian untuk kondisi berhasil, data kosong, kegagalan request, pembatasan akses, dan perubahan yang berpotensi menimbulkan regresi.
+
+Sebagian implementasi dan tes dihasilkan serta direvisi langsung dengan bantuan AI. Saya mencoba hasil tampilan dan alur aplikasi melalui Chrome serta Android emulator/perangkat, memberikan koreksi berdasarkan hasil percobaan, dan menentukan penyesuaian yang diperlukan bersama tim. Hasil pengujian otomatis juga digunakan untuk memeriksa perubahan sebelum proses commit, pull request, dan peninjauan tim.
+
+Keterbatasan yang saya temui adalah hasil antarmuka dari AI tidak selalu langsung sesuai dengan desain dan kebutuhan penggunaan, sehingga layout, navigasi, ukuran tombol, dan format rating perlu beberapa kali diperbaiki berdasarkan screenshot serta pengujian langsung. Selain itu, tes otomatis yang lulus tidak membuktikan bahwa APK terbaru sudah terpasang atau kode backend terbaru sudah ter-deploy di PWS; versi build dan deployment tetap perlu diperiksa secara terpisah.
+
+Percakapan penggunaan AI dapat dilihat pada tautan berikut:
+<ul>
+<li><a href="https://chatgpt.com/s/cx_6b196eb2fa288191943f05e7db27d2c8">Percakapan pengembangan dan integrasi modul Ulasan Toko melalui ChatGPT/Codex</a></li>
+</ul>
+
+Dokumentasi implementasi dan cakupan pengujian dapat dilihat pada tautan berikut:
+<ul>
+<li><a href="docs/REVIEWS_MOBILE.md">Dokumentasi modul Ulasan Toko</a></li>
+<li><a href="docs/REVIEWS_ROLE_TESTS.md">Pengujian ulasan untuk seluruh peran</a></li>
+<li><a href="docs/REVIEWS_INTEGRATION_STATUS.md">Catatan integrasi ulasan dan modul terkait</a></li>
+</ul>
+</div>
+
 
 
