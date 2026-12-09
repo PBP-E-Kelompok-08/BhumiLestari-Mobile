@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:bhumilestari_mobile/config/api_config.dart';
 import 'package:bhumilestari_mobile/produk/model/produk.dart';
 import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
+import 'package:bhumilestari_mobile/cart/services/cart_api.dart';
 
 String formatRupiah(num angka) {
   final teks = angka.toInt().toString();
@@ -62,6 +63,30 @@ class ProdukCard extends StatelessWidget {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
   }
+
+  Future<void> _addToCart(BuildContext context) async {
+  final productId = produk.id?.trim();
+
+  if (productId == null || productId.isEmpty) {
+    showMessage(context, 'Data produk tidak valid.');
+    return;
+  }
+
+  final cartApi = CartApi();
+
+  try {
+    await cartApi.addToCart(
+      productId: productId,
+      quantity: 1,
+    );
+
+    if (!context.mounted) return;
+    showMessage(context, 'Produk berhasil ditambahkan ke keranjang.');
+  } catch (e) {
+    if (!context.mounted) return;
+    showMessage(context, cartApi.errorMessage(e));
+  }
+}
 
   Widget buildDiscount() {
     if (produk.discount <= 0) {
@@ -190,7 +215,7 @@ class ProdukCard extends StatelessWidget {
           if (role == 'guest') {
             showMessage(context, 'Silakan login dulu');
           } else {
-            showMessage(context, 'Masuk keranjang');
+            _addToCart(context);
           }
         }, flex: 3),
       ],
