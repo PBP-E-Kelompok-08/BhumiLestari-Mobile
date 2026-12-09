@@ -222,6 +222,11 @@ Sebagian implementasi dan tes dihasilkan serta direvisi langsung dengan bantuan 
 
 Keterbatasan yang saya temui adalah hasil antarmuka dari AI tidak selalu langsung sesuai dengan desain dan kebutuhan penggunaan, sehingga layout, navigasi, ukuran tombol, dan format rating perlu beberapa kali diperbaiki berdasarkan screenshot serta pengujian langsung. Selain itu, tes otomatis yang lulus tidak membuktikan bahwa APK terbaru sudah terpasang atau kode backend terbaru sudah ter-deploy di PWS; versi build dan deployment tetap perlu diperiksa secara terpisah.
 
+Percakapan penggunaan AI dapat dilihat pada tautan berikut:
+<ul>
+<li><a href="https://chatgpt.com/s/cx_6b196eb2fa288191943f05e7db27d2c8">Percakapan pengembangan dan integrasi modul Ulasan Toko melalui ChatGPT/Codex</a></li>
+</ul>
+
 Dokumentasi implementasi dan cakupan pengujian dapat dilihat pada tautan berikut:
 <ul>
 <li><a href="docs/REVIEWS_MOBILE.md">Dokumentasi modul Ulasan Toko</a></li>
