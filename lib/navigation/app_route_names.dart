@@ -1,4 +1,5 @@
 abstract final class AppRouteNames {
+  static const sellerSummary = '/seller/summary';
   static const home = '/';
   static const products = '/products';
   static const legacyProducts = '/produk';

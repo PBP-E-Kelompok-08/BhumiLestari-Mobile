@@ -1,248 +1,197 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:bhumilestari_mobile/navigation/app_route_names.dart';
-import 'package:bhumilestari_mobile/navigation/app_user_role.dart';
-import 'package:bhumilestari_mobile/theme/app_color.dart';
-import 'package:bhumilestari_mobile/widgets/app_bottom_navigation.dart';
 
-class RingkasanPage extends StatelessWidget {
+import 'dashboard/dashboard_service.dart';
+import 'dashboard/dashboard_widgets.dart';
+import 'navigation/app_route_names.dart';
+import 'navigation/app_user_role.dart';
+import 'reviews/screens/store_reviews_page.dart';
+import 'theme/app_color.dart';
+import 'user/user_session.dart';
+import 'widgets/app_bottom_navigation.dart';
+
+class RingkasanPage extends StatefulWidget {
   const RingkasanPage({
     super.key,
     this.role = AppUserRole.seller,
     this.profileLabel = '',
+    this.service,
   });
-
   final AppUserRole role;
   final String profileLabel;
-
-  static const _namaToko = 'Toko Eco Friendly';
-  static const _jumlahProduk = '45';
-  static const _jumlahPesanan = '10';
-  static const _pendapatan = 'Rp. 12.003.375';
-
-  static const _hari = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-  static const _tinggi = [65.0, 45.0, 15.0, 35.0, 50.0, 90.0, 55.0];
-  static const _hariTerbaik = 5;
-
-  static const _produkFavorit = [
-    ['Pasta gigi singak', '92 terjual'],
-    ['Sedotan bambu', '90 terjual'],
-    ['Sabun batang alami', '65 terjual'],
-  ];
-
-  static const _barColor = Color(0xFFA39284);
-
-  Widget buildTitle(String text, {double size = 14}) {
-    return Text(
-      text,
-      style: GoogleFonts.changa(
-        fontSize: size,
-        fontWeight: FontWeight.bold,
-        color: AppColors.textDark,
-      ),
-    );
-  }
-
-  Widget buildCard(Widget child) {
-    return Container(
-      width: double.infinity,
-      color: Colors.white,
-      padding: const EdgeInsets.all(16),
-      child: child,
-    );
-  }
-
-  Widget buildSummary(String label, String value, {double valueSize = 24}) {
-    return buildCard(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: GoogleFonts.prompt(fontSize: 16, color: AppColors.textDark),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: GoogleFonts.prompt(
-              fontSize: valueSize,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textDark,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget buildBars() {
-    const maxHeight = 90.0;
-    final bars = <Widget>[];
-
-    for (var i = 0; i < _tinggi.length; i++) {
-      final isBest = i == _hariTerbaik;
-      bars.add(
-        Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              if (isBest)
-                Text('Rp 2,1 jt', style: GoogleFonts.prompt(fontSize: 8)),
-              Container(
-                width: 22,
-                height: _tinggi[i] / 100 * maxHeight,
-                color: isBest ? AppColors.orange : _barColor,
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return SizedBox(
-      height: 110,
-      child: Container(
-        decoration: const BoxDecoration(
-          border: Border(
-            left: BorderSide(color: Colors.black),
-            bottom: BorderSide(color: Colors.black),
-          ),
-        ),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: bars),
-      ),
-    );
-  }
-
-  Widget buildDayLabels() {
-    final labels = <Widget>[];
-    for (final hari in _hari) {
-      labels.add(
-        Expanded(
-          child: Text(
-            hari,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.prompt(fontSize: 9),
-          ),
-        ),
-      );
-    }
-    return Row(children: labels);
-  }
-
-  Widget buildChart() {
-    return buildCard(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          buildTitle('Penjualan Seminggu Terakhir', size: 12),
-          const SizedBox(height: 12),
-          buildBars(),
-          const SizedBox(height: 4),
-          buildDayLabels(),
-        ],
-      ),
-    );
-  }
-
-  Widget buildFavorites() {
-    final rows = <Widget>[];
-    for (var i = 0; i < _produkFavorit.length; i++) {
-      rows.add(
-        Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${i + 1}. ${_produkFavorit[i][0]}',
-                  style: GoogleFonts.prompt(fontSize: 12),
-                ),
-              ),
-              Text(
-                _produkFavorit[i][1],
-                style: GoogleFonts.prompt(fontSize: 12),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return buildCard(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [buildTitle('Produk Terfavorit'), ...rows],
-      ),
-    );
-  }
-
-  Widget buildRating() {
-    return buildCard(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          buildTitle('Rating Toko'),
-          const SizedBox(height: 10),
-          const Row(
-            children: [
-              Icon(Icons.star, size: 36, color: Colors.amber),
-              Icon(Icons.star, size: 36, color: Colors.amber),
-              Icon(Icons.star, size: 36, color: Colors.amber),
-              Icon(Icons.star, size: 36, color: Colors.amber),
-              Icon(Icons.star_half, size: 36, color: Colors.amber),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Text(
-                '4.2/5',
-                style: GoogleFonts.prompt(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '1510 ulasan',
-                style: GoogleFonts.prompt(fontSize: 11, color: Colors.black45),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
+  final DashboardService? service;
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      bottomNavigationBar: AppBottomNavigationBar(
-        role: role,
-        currentRoute: AppRouteNames.home,
-        profileLabel: profileLabel,
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+  State<RingkasanPage> createState() => _RingkasanPageState();
+}
+
+class _RingkasanPageState extends State<RingkasanPage> {
+  late final DashboardService _service;
+  SellerSummary? _data;
+  bool _loading = true;
+  String? _error;
+  @override
+  void initState() {
+    super.initState();
+    _service = widget.service ?? DashboardService(UserSession.apiClient);
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final data = await _service.summary();
+      if (mounted) setState(() => _data = data);
+    } catch (error) {
+      if (mounted) setState(() => _error = dashboardError(error));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Widget _chart(SellerSummary data) => DashboardCard(
+    title: 'Penjualan Seminggu Terakhir',
+    child: data.chart.isEmpty
+        ? const Text('Belum ada data penjualan.')
+        : Column(
+            children: [
+              SizedBox(
+                height: 120 + MediaQuery.textScalerOf(context).scale(24),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (final point in data.chart)
+                      Expanded(
+                        child: Semantics(
+                          label:
+                              '${point.label}: ${dashboardMoney(point.revenue)}',
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              SizedBox(
+                                height: 24,
+                                child: point.highest
+                                    ? FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          dashboardMoney(point.revenue),
+                                          maxLines: 1,
+                                          style: const TextStyle(fontSize: 9),
+                                        ),
+                                      )
+                                    : null,
+                              ),
+                              SizedBox(
+                                height: 90,
+                                child: Align(
+                                  alignment: Alignment.bottomCenter,
+                                  child: Container(
+                                    width: 22,
+                                    height: point.percentage * .9,
+                                    color: point.highest
+                                        ? AppColors.orange
+                                        : const Color(0xFFA39284),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              SizedBox(
+                                height: MediaQuery.textScalerOf(context)
+                                    .scale(24),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    point.label,
+                                    maxLines: 1,
+                                    style: const TextStyle(fontSize: 10),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (data.chart.every((p) => p.revenue == 0))
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Text(
+                    'Belum ada penjualan selesai dalam 7 hari terakhir.',
+                  ),
+                ),
+            ],
+          ),
+  );
+  Widget _rating(SellerSummary data) => DashboardCard(
+    title: 'Rating Toko',
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
           children: [
-            buildTitle('Selamat datang, $_namaToko!', size: 16),
-            const SizedBox(height: 14),
-            buildSummary('Jumlah Produk', _jumlahProduk),
-            const SizedBox(height: 12),
-            buildSummary('Jumlah Pesanan', _jumlahPesanan),
-            const SizedBox(height: 12),
-            buildSummary('Pendapatan Bulan ini', _pendapatan, valueSize: 20),
-            const SizedBox(height: 12),
-            buildChart(),
-            const SizedBox(height: 12),
-            buildFavorites(),
-            const SizedBox(height: 12),
-            buildRating(),
+            for (var i = 0; i < 5; i++)
+              Icon(
+                data.rating >= i + 1
+                    ? Icons.star
+                    : data.rating > i
+                    ? Icons.star_half
+                    : Icons.star_border,
+                size: 32,
+                color: Colors.amber,
+              ),
           ],
         ),
+        const SizedBox(height: 6),
+        Text(
+          '${data.rating.toStringAsFixed(1)} / 5 · ${data.reviewCount} ulasan',
+        ),
+        TextButton(
+          onPressed: () => Navigator.pushNamed(
+            context,
+            AppRouteNames.storeReviews,
+            arguments: StoreReviewsArguments(storeId: data.storeId),
+          ),
+          child: const Text('Lihat Ulasan Toko'),
+        ),
+      ],
+    ),
+  );
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: AppColors.background,
+    bottomNavigationBar: AppBottomNavigationBar(
+      role: widget.role,
+      currentRoute: AppRouteNames.sellerSummary,
+      profileLabel: widget.profileLabel,
+      onReselect: _load,
+    ),
+    body: SafeArea(
+      child: DashboardBody<SellerSummary>(
+        loading: _loading,
+        error: _error,
+        data: _data,
+        reload: _load,
+        children: (data) => [
+          Text(
+            'Selamat datang, ${data.storeName}!',
+            style: const TextStyle(
+              fontFamily: 'ReviewPrompt',
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 14),
+          dashboardMetric('Jumlah Produk', '${data.products}'),
+          dashboardMetric('Jumlah Pesanan', '${data.orders}'),
+          dashboardMetric('Pendapatan Bulan Ini', dashboardMoney(data.revenue)),
+          _chart(data),
+          dashboardBest(data.best),
+          _rating(data),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }
