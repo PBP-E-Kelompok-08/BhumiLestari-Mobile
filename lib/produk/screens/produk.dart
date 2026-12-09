@@ -39,7 +39,7 @@ class _ProdukPageState extends State<ProdukPage> {
     if (user != null) {
       setState(() {
         _role = '${user['role'] ?? 'buyer'}';
-        _name = '${user['full_name'] ?? user['name'] ?? user['store_name'] ?? user['username'] ?? 'Pengguna'}';
+        _name = '${user['full_name'] ?? user['name'] ?? user['store_name'] ?? user['username'] ?? 'Pengguna'}'; 
       });
     }
     _loadProducts();
