@@ -144,6 +144,8 @@ Konfigurasi Bitrise dan cara menghubungkan repo tersedia di
 [docs/BITRISE.md](docs/BITRISE.md). Build Bitrise dipicu manual setelah CI
 GitHub untuk commit `main` yang sama berhasil.
 
+## Tautan APK
+https://app.bitrise.io/app/6227cd84-635c-46ed-b0da-f2e8a57b24e8/installable-artifacts/bda98ed9efbef058
 ## Tautan APK & Video Promo
 - https://app.bitrise.io/app/6227cd84-635c-46ed-b0da-f2e8a57b24e8/installable-artifacts/bda98ed9efbef058/public-install-page/63d0c95fe2d94fbe4409f582f115f11c
 - https://drive.google.com/file/d/1CU2LzJYUE0kouDhcLeNLfJvTlYyyj81m/view?usp=sharing
@@ -170,6 +172,19 @@ https://claude.ai/share/f5d5de8d-7c37-4c97-9315-85aaecd0f62a
 
 NB: Saat mencari informasi di Google, kadang saya juga bertanya ke mode AI, namun sepertinya hal tersebut tidak dapat terdokumentasi.
 
+### AI Disclosure Modul User - Nurfadhil Kurniawan
+<div align="justify">
+Saya menggunakan Claude melalui Claude Code di VS Code untuk membantu mengerjakan modul User pada aplikasi mobile, mencakup halaman login dan register yang terhubung ke API DRF, navigasi setelah login, halaman Pengaturan Akun, serta pengenalan superuser sebagai admin. AI juga saya gunakan sebagai rekan diskusi untuk memahami alur autentikasi berbasis token, konfigurasi CORS, navigasi Flutter, dan perbaikan keamanan data di serializer Django.
+
+Pada tahap awal, sebagian fitur (halaman login/register, CORS, dan Pengaturan Akun) ditulis langsung oleh AI, lalu saya tinjau dan uji melalui unit test serta pengujian manual di Chrome. Pada tahap berikutnya (redirect superuser ke menu admin dan penyesuaian Pengaturan Akun untuk admin), saya menulis kodenya sendiri, sedangkan AI menjelaskan bagian yang perlu diubah beserta alasannya dan memeriksa hasil perubahan saya. Seluruh keputusan fitur dan apa yang dimasukkan ke repositori tetap saya yang menentukan.
+
+Rangkuman penggunaan AI dapat dilihat di link berikut:
+<ul>
+<li>https://claude.ai/artifact/H2xMyP2daK4XgvkcKPpur7</li>
+</ul>
+</div>
+
+</div>
 </div>
 
 
